@@ -1,10 +1,15 @@
 ---
 layout: base.njk
 styles: ["/css/bestiario.css"]
+scripts: ["/js/bestiario-scheda.js"]
 ---
 
-{% set danger = pericolosita | lower %}
-{% set tipoIcona = bestiarioMeta.icone[tipo | lower] or bestiarioMeta.iconaDefault %}
+{% set danger = (pericolosita or (classificazione and classificazione.pericolosita) or "media") | lower %}
+{% set tipoLabel = (classificazione and classificazione.tipologia) or tipo %}
+{% set tipoIcona = bestiarioMeta.icone[tipoLabel | lower] or bestiarioMeta.iconaDefault %}
+{% set pericoloInfo = bestiarioMeta.pericolo[danger] or { label: (pericolosita or "Non definita"), icona: "fa-solid fa-circle-question" } %}
+{% set imgSrc = immagine.src if (immagine and immagine.src) else "" %}
+{% set imgAlt = immagine.alt if (immagine and immagine.alt) else ("Raffigurazione naturalistica: " ~ nome) %}
 
 <p class="crumb">
   <a href="/">Home</a> <span>/</span>
@@ -12,77 +17,200 @@ styles: ["/css/bestiario.css"]
   {{ nome }}
 </p>
 
-<div class="bestiary-container">
-  <div class="creature-detail-header">
-    <div class="detail-image" style="background-image: url('{{ immagine }}')">
-      <span class="creature-type-icon"><i class="{{ tipoIcona }}"></i></span>
-    </div>
-    <div class="detail-info">
-      <span class="eyebrow">Scheda creatura</span>
-      <h1 class="detail-name">{{ nome }}</h1>
-      <div class="detail-type">
-        {{ tipo | capitalize }}
-        <span class="creature-danger danger-{{ danger }}"><i class="{{ (bestiarioMeta.pericolo[danger] or {}).icona or 'fa-solid fa-circle-question' }}"></i> Pericolosità {{ (bestiarioMeta.pericolo[danger] or {}).label or pericolosita }}</span>
+<article class="b-sheet" data-creature="{{ page.fileSlug }}">
+  {# 1. INTESTAZIONE #}
+  <header class="b-hero{% if not imgSrc %} is-placeholder{% endif %}">
+    <figure class="b-hero-stage">
+      {% if imgSrc %}
+      <img class="b-hero-img" src="{{ imgSrc }}" alt="{{ imgAlt }}" decoding="async"{% if immagine and immagine.posizione %} style="object-position: {{ immagine.posizione }}"{% endif %}>
+      {% else %}
+      <div class="b-hero-placeholder" role="img" aria-label="{{ imgAlt }}">
+        <svg class="b-hero-plate-bg" viewBox="0 0 960 460" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <radialGradient id="b-plate-glow" cx="68%" cy="48%" r="58%">
+              <stop offset="0%" stop-color="rgba(154,30,36,0.16)"/>
+              <stop offset="65%" stop-color="rgba(22,23,26,0.04)"/>
+              <stop offset="100%" stop-color="rgba(13,14,16,0)"/>
+            </radialGradient>
+          </defs>
+          <rect width="960" height="460" fill="url(#b-plate-glow)"/>
+          {# Sottile reticolo da tavola zoologica / naturalistica #}
+          <g stroke="rgba(255,255,255,0.045)" stroke-width="1">
+            <line x1="0" y1="92" x2="960" y2="92"/>
+            <line x1="0" y1="184" x2="960" y2="184"/>
+            <line x1="0" y1="276" x2="960" y2="276"/>
+            <line x1="0" y1="368" x2="960" y2="368"/>
+            <line x1="160" y1="0" x2="160" y2="460"/>
+            <line x1="320" y1="0" x2="320" y2="460"/>
+            <line x1="480" y1="0" x2="480" y2="460"/>
+            <line x1="640" y1="0" x2="640" y2="460"/>
+            <line x1="800" y1="0" x2="800" y2="460"/>
+          </g>
+          <rect x="24" y="24" width="912" height="412" fill="none" stroke="rgba(255,255,255,0.08)" stroke-dasharray="4 6"/>
+          {# Discreta sagoma naturalistica sul lato destro come tavola provvisoria #}
+          {% if visualizzazioni and visualizzazioni.dimensioni and visualizzazioni.dimensioni.preset == "sheepsquatch" %}
+          <g transform="translate(500, 118) scale(1.22)" fill="rgba(228,228,229,0.08)" stroke="rgba(142,147,163,0.28)" stroke-width="1.2">
+            <path d="M 65 82
+                     C 57 71 58 61 65 55
+                     C 61 63 62 71 70 78
+                     C 74 68 78 62 84 58
+                     C 79 66 79 73 82 79
+                     C 97 78 113 79 133 81
+                     C 152 82 174 89 195 92
+                     C 215 95 233 96 248 105
+                     C 260 108 273 116 287 132
+                     C 298 145 308 154 322 158
+                     C 325 159 325 163 320 163
+                     C 304 162 291 152 280 139
+                     C 271 128 261 120 253 118
+                     C 259 134 259 154 255 175
+                     L 261 212 L 267 217 L 267 221 L 241 221 L 240 214 L 235 178
+                     L 228 212 L 232 217 L 232 221 L 209 221 L 209 214 L 214 170
+                     C 191 174 163 172 135 167
+                     L 127 212 L 131 217 L 131 221 L 107 221 L 107 213 L 108 171
+                     L 93 212 L 96 217 L 96 221 L 70 221 L 70 216 L 77 209 L 81 162
+                     C 72 154 65 142 62 128
+                     L 41 123 C 31 120 27 115 29 109 L 46 104 L 31 101 C 30 96 36 90 46 88 Z"/>
+          </g>
+          {% endif %}
+        </svg>
       </div>
+      {% endif %}
 
-      <div class="stats-grid">
-        <div class="stat">
-          <span class="stat-name"><i class="fa-solid fa-dumbbell"></i> FOR</span>
-          <span>{{ statistiche.forza }}</span>
-        </div>
-        <div class="stat">
-          <span class="stat-name"><i class="fa-solid fa-person-running"></i> AGI</span>
-          <span>{{ statistiche.agilita }}</span>
-        </div>
-        <div class="stat">
-          <span class="stat-name"><i class="fa-solid fa-shield"></i> COS</span>
-          <span>{{ statistiche.costituzione }}</span>
-        </div>
-        <div class="stat">
-          <span class="stat-name"><i class="fa-solid fa-hand-holding-heart"></i> TEN</span>
-          <span>{{ statistiche.tenacia }}</span>
-        </div>
-        <div class="stat">
-          <span class="stat-name"><i class="fa-solid fa-comments"></i> CAR</span>
-          <span>{{ statistiche.carisma }}</span>
+      <div class="b-hero-scrim" aria-hidden="true"></div>
+
+      <div class="b-hero-overlay">
+        <p class="eyebrow">Bestiario di Salvation &middot; Scheda naturalistica</p>
+        <h1 class="b-hero-title">{{ nome }}</h1>
+        {% if denominazioni and denominazioni.length %}
+        <p class="b-hero-aka">{{ denominazioni | join(", ") }}</p>
+        {% endif %}
+        <div class="b-hero-meta">
+          <span class="b-meta-item"><i class="{{ tipoIcona }}" aria-hidden="true"></i> {{ tipoLabel }}</span>
+          {% if classificazione and classificazione.risonanza %}
+          <span class="b-meta-sep" aria-hidden="true">&middot;</span>
+          <span class="b-meta-item"><i class="fa-solid fa-wave-square" aria-hidden="true"></i> Risonanza {{ classificazione.risonanza }}</span>
+          {% endif %}
+          {% if arealeBreve %}
+          <span class="b-meta-sep" aria-hidden="true">&middot;</span>
+          <span class="b-meta-item"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> {{ arealeBreve }}</span>
+          {% endif %}
+          <span class="b-meta-sep" aria-hidden="true">&middot;</span>
+          <span class="b-danger-inline danger-{{ danger }}"><i class="{{ pericoloInfo.icona }}" aria-hidden="true"></i> Pericolosità {{ pericolositaLabel or pericoloInfo.label }}</span>
         </div>
       </div>
+    </figure>
+    {% if immagine and immagine.didascalia and imgSrc %}
+    <p class="b-hero-footnote">{{ immagine.didascalia }}</p>
+    {% endif %}
+  </header>
+
+  <div class="b-body-layout">
+    {# INDICE INTERNO (laterale sticky su desktop ampio, collassabile in testa su mobile/tablet) #}
+    <aside class="b-toc" aria-label="Indice della scheda">
+      <details class="b-toc-details" open>
+        <summary>In questa scheda <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+        <nav class="b-toc-nav" aria-label="Sezioni della scheda" data-bestiario-toc></nav>
+      </details>
+    </aside>
+
+    {# CORPO ENCICLOPEDICO #}
+    <div class="b-article">
+
+      {# 2. CLASSIFICAZIONE #}
+      <section class="b-section" id="classificazione">
+        <div class="b-section-head">
+          <span class="b-section-roman" aria-hidden="true">I</span>
+          <h2>Classificazione</h2>
+        </div>
+
+        {% if classificazione %}
+        <dl class="b-taxonomy-grid">
+          {% for param in bestiarioMeta.parametriClassificazione %}
+            {% set valore = classificazione[param.chiave] %}
+            {% if valore %}
+            <div class="b-tax-row{% if param.chiave == 'pericolosita' %} is-danger danger-{{ danger }}{% endif %}">
+              <dt>{{ param.label }}</dt>
+              <dd>{{ valore }}</dd>
+            </div>
+            {% endif %}
+          {% endfor %}
+        </dl>
+        {% endif %}
+
+        {% include "bestiario/profilo-pericolosita.njk" %}
+      </section>
+
+      {# 3. DESCRIZIONE #}
+      <section class="b-section" id="descrizione">
+        <div class="b-section-head">
+          <span class="b-section-roman" aria-hidden="true">II</span>
+          <h2>Descrizione</h2>
+        </div>
+
+        <div class="b-prose">
+          {{ content | safe }}
+        </div>
+      </section>
+
+      {# 4. STATISTICHE #}
+      {% if statistiche %}
+      <section class="b-section" id="statistiche">
+        <div class="b-section-head">
+          <span class="b-section-roman" aria-hidden="true">III</span>
+          <h2>Statistiche</h2>
+        </div>
+
+        {% include "bestiario/statistiche.njk" %}
+      </section>
+      {% endif %}
+
+      {# 5. POTERI E CAPACITÀ #}
+      {% if poteri and poteri.length %}
+      <section class="b-section" id="poteri-e-capacita">
+        <div class="b-section-head">
+          <span class="b-section-roman" aria-hidden="true">IV</span>
+          <h2>Poteri e capacità</h2>
+        </div>
+
+        {% include "bestiario/poteri.njk" %}
+      </section>
+      {% endif %}
+
+      {# 6. RESISTENZE E VULNERABILITÀ #}
+      {% if (resistenze and resistenze.length) or (vulnerabilita and vulnerabilita.length) or (morte and morte.length) %}
+      <section class="b-section" id="resistenze-e-vulnerabilita">
+        <div class="b-section-head">
+          <span class="b-section-roman" aria-hidden="true">V</span>
+          <h2>Resistenze e vulnerabilità</h2>
+        </div>
+
+        {% include "bestiario/resistenze-vulnerabilita.njk" %}
+      </section>
+      {% endif %}
+
+      {# NAVIGAZIONE TRA SCHEDE PUBBLICATE #}
+      {% set prevItem = collections.bestiario | getPreviousCollectionItem(page) %}
+      {% set nextItem = collections.bestiario | getNextCollectionItem(page) %}
+      <nav class="specie-nav b-sheet-nav" aria-label="Navigazione nel bestiario">
+        {% if prevItem %}
+        <a class="specie-nav-link prev" href="{{ prevItem.url }}">
+          <span class="specie-nav-label"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Precedente</span>
+          <span class="specie-nav-name">{{ prevItem.data.nome }}</span>
+        </a>
+        {% else %}
+        <a class="specie-nav-link prev" href="/bestiario/">
+          <span class="specie-nav-label"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Archivio</span>
+          <span class="specie-nav-name">Torna al Bestiario</span>
+        </a>
+        {% endif %}
+        {% if nextItem %}
+        <a class="specie-nav-link next" href="{{ nextItem.url }}">
+          <span class="specie-nav-label">Successiva <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+          <span class="specie-nav-name">{{ nextItem.data.nome }}</span>
+        </a>
+        {% else %}<span class="specie-nav-empty"></span>{% endif %}
+      </nav>
     </div>
   </div>
-
-  <div class="creature-description">
-    <div class="description-section">
-      {{ content | safe }}
-    </div>
-  </div>
-
-  {% if poteri and poteri.length > 0 %}
-  <div class="abilities">
-    <div class="section-head"><h2>Poteri</h2></div>
-    {% for potere in poteri %}
-    <div class="ability">
-      <span class="ability-name"><i class="fa-solid fa-sparkles"></i> {{ potere.nome }}</span>
-      <p>{{ potere.descrizione | safe }}</p>
-    </div>
-    {% endfor %}
-  </div>
-  {% endif %}
-
-  {% set prevItem = collections.bestiario | getPreviousCollectionItem(page) %}
-  {% set nextItem = collections.bestiario | getNextCollectionItem(page) %}
-  
-  <div class="specie-nav">
-    {% if prevItem %}
-    <a class="specie-nav-link prev" href="{{ prevItem.url }}">
-      <span class="specie-nav-label"><i class="fa-solid fa-arrow-left"></i> Precedente</span>
-      <span class="specie-nav-name">{{ prevItem.data.nome }}</span>
-    </a>
-    {% else %}<span class="specie-nav-empty"></span>{% endif %}
-    {% if nextItem %}
-    <a class="specie-nav-link next" href="{{ nextItem.url }}">
-      <span class="specie-nav-label">Successiva <i class="fa-solid fa-arrow-right"></i></span>
-      <span class="specie-nav-name">{{ nextItem.data.nome }}</span>
-    </a>
-    {% else %}<span class="specie-nav-empty"></span>{% endif %}
-  </div>
-</div>
+</article>

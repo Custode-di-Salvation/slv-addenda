@@ -1,0 +1,24 @@
+{% set sp = (visualizzazioni and visualizzazioni[moduloChiave]) if moduloChiave else (visualizzazioni and visualizzazioni.strumentoPercezione) %}
+{% if sp %}
+<figure class="b-figure b-tool-figure" aria-label="{{ sp.sottotitolo or 'Strumento di percezione' }}">
+  <div class="b-tool-card is-embedded">
+    <div class="b-tool-media">
+      {% if sp.immagine and sp.immagine.src %}
+      <img src="{{ sp.immagine.src }}" alt="{{ sp.immagine.alt or sp.sottotitolo }}" loading="lazy" decoding="async">
+      {% else %}
+      <div class="b-media-placeholder" aria-hidden="true">
+        <span class="b-media-placeholder-icon"><i class="{{ sp.icona or 'fa-solid fa-fire-flame-curved' }}"></i></span>
+      </div>
+      {% endif %}
+    </div>
+    <div class="b-tool-body">
+      {% if sp.sottotitolo %}<h5 class="b-tool-title">{{ sp.sottotitolo }}</h5>{% endif %}
+      <div class="b-tool-copy">
+        {% for par in sp.testo %}
+        <p>{{ par | safe }}</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</figure>
+{% endif %}

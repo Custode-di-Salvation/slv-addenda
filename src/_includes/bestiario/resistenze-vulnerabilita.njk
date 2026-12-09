@@ -1,0 +1,100 @@
+{% if resistenze and resistenze.length %}
+<div class="b-rv-group">
+  <h3 class="b-rv-heading" id="resistenze"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Resistenze</h3>
+  <div class="term-table-wrap b-table-wrap">
+    <table class="term-table b-res-table">
+      <thead>
+        <tr>
+          <th scope="col">Resistenza</th>
+          <th scope="col">Effetto</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for res in resistenze %}
+        <tr>
+          <td>{{ res.nome }}</td>
+          <td>{{ res.effetto | skillRefs | safe }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if resistenzeNota and resistenzeNota.length %}
+  <div class="b-rv-note">
+    {% for par in resistenzeNota %}
+    <p>{{ par | safe }}</p>
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
+{% endif %}
+
+{% if vulnerabilita and vulnerabilita.length %}
+<div class="b-rv-group">
+  <h3 class="b-rv-heading is-vuln" id="vulnerabilita"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Vulnerabilità</h3>
+  <div class="term-table-wrap b-table-wrap">
+    <table class="term-table b-res-table b-vuln-table">
+      <thead>
+        <tr>
+          <th scope="col">Vulnerabilità</th>
+          <th scope="col">Effetto</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for vuln in vulnerabilita %}
+        <tr>
+          <td>{{ vuln.nome }}</td>
+          <td>{{ vuln.descrizione | skillRefs | safe }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if vulnerabilitaModuli and vulnerabilitaModuli.length %}
+    {% for mod in vulnerabilitaModuli %}
+      {% set moduloChiave = mod.chiave or "" %}
+      {% include "bestiario/" ~ mod.tipo ~ ".njk" %}
+    {% endfor %}
+  {% endif %}
+</div>
+{% endif %}
+
+{% if strumentiPercezione %}
+<div class="b-rv-group b-tool-block">
+  <h3 class="b-rv-heading" id="strumenti-di-percezione"><i class="fa-solid fa-eye" aria-hidden="true"></i> {{ strumentiPercezione.titolo or "Strumenti di percezione" }}</h3>
+  <div class="b-tool-card">
+    <div class="b-tool-media">
+      {% if strumentiPercezione.immagine and strumentiPercezione.immagine.src %}
+      <img src="{{ strumentiPercezione.immagine.src }}" alt="{{ strumentiPercezione.immagine.alt or strumentiPercezione.sottotitolo }}" loading="lazy" decoding="async">
+      {% else %}
+      <div class="b-media-placeholder" aria-hidden="true">
+        <span class="b-media-placeholder-icon"><i class="{{ strumentiPercezione.icona or 'fa-solid fa-fire-flame-curved' }}"></i></span>
+      </div>
+      {% endif %}
+    </div>
+    <div class="b-tool-body">
+      {% if strumentiPercezione.sottotitolo %}<h4 class="b-tool-title">{{ strumentiPercezione.sottotitolo }}</h4>{% endif %}
+      <div class="b-tool-copy">
+        {% for par in strumentiPercezione.testo %}
+        <p>{{ par | safe }}</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% if morte and morte.length %}
+<div class="b-rv-group b-death-block">
+  <h3 class="b-rv-heading is-death" id="morte"><i class="fa-solid fa-skull" aria-hidden="true"></i> {{ morteTitolo or "Morte" }}</h3>
+  <div class="b-death-copy">
+    {% for par in morte %}
+    <p>{{ par | safe }}</p>
+    {% endfor %}
+  </div>
+  {% if morteModulo %}
+    {% set moduloChiave = morteModulo.chiave or "" %}
+    {% include "bestiario/" ~ morteModulo.tipo ~ ".njk" %}
+  {% endif %}
+</div>
+{% endif %}

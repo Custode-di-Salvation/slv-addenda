@@ -1,0 +1,184 @@
+{% set pl = (visualizzazioni and visualizzazioni[moduloChiave]) if moduloChiave else (visualizzazioni and visualizzazioni.schemaPlanare) %}
+{% if pl %}
+<figure class="b-figure b-planar-box" aria-label="{{ pl.titolo or 'Schema dell’ancoraggio planare' }}">
+  <figcaption class="b-figure-head">
+    <span class="b-figure-kicker"><i class="fa-solid fa-layer-group" aria-hidden="true"></i> {{ pl.kicker or "Architettura extraplanare" }}</span>
+    <span class="b-figure-title">{{ pl.titolo or "Nido onirico e ancoraggio planare" }}</span>
+    {% if pl.nota %}<span class="b-figure-note">{{ pl.nota }}</span>{% endif %}
+  </figcaption>
+
+  <div class="b-planar-stage">
+    {% if pl.preset == "territoriale" %}
+    <svg class="b-planar-svg" viewBox="0 0 760 274" role="img" aria-label="Schema planimetrico qualitativo sul piano materiale: territorio di ancoraggio significativo dai confini non metrici, volumi e ambienti contigui, area parziale effettivamente occupata dalla manifestazione nebuliforme con centro di coesione mobile ed estensione marginale temporanea a maggiore costo energetico.">
+      <defs>
+        <radialGradient id="b-terr-mist" cx="46%" cy="52%" r="54%">
+          <stop offset="0%" stop-color="rgba(132, 204, 188, 0.34)"/>
+          <stop offset="58%" stop-color="rgba(104, 172, 158, 0.16)"/>
+          <stop offset="100%" stop-color="rgba(104, 172, 158, 0.03)"/>
+        </radialGradient>
+      </defs>
+
+      <rect x="18" y="14" width="724" height="246" rx="4" class="b-plane-bg"/>
+      <text x="36" y="36" class="b-plane-title">PIANO MATERIALE · PIANTA QUALITATIVA</text>
+      <text x="724" y="36" text-anchor="end" class="b-plane-sub">Nessun confine metrico fisso · nessun accesso alle Spiagge</text>
+
+      {# Contorno del territorio di ancoraggio significativo #}
+      <path d="M 62 72
+               C 92 54 206 50 342 54
+               C 454 57 536 64 562 98
+               C 582 128 580 184 554 216
+               C 524 244 414 246 276 244
+               C 148 242 74 228 56 188
+               C 42 154 44 92 62 72 Z"
+            fill="rgba(214, 168, 90, 0.035)" stroke="rgba(214, 168, 90, 0.48)" stroke-width="1.3" stroke-dasharray="6 5"/>
+      <text x="86" y="82" class="b-wave-label is-gold">TERRITORIO DI ANCORAGGIO SIGNIFICATIVO</text>
+      <text x="86" y="98" class="b-wave-sub">Edifici, strutture o luoghi contigui legati a memorie persistenti</text>
+
+      {# Tracce planimetriche astratte di ambienti comunicanti (parte non occupata e parte occupata) #}
+      <g fill="none" stroke="rgba(255,255,255,0.13)" stroke-width="1.2">
+        <path d="M 88 124 L 194 124 L 194 156 M 194 176 L 194 212 L 88 212 L 88 124"/>
+        <path d="M 222 124 L 342 124 L 342 154 M 342 174 L 342 212 L 222 212 L 222 176 M 222 156 L 222 124"/>
+      </g>
+      <text x="141" y="172" text-anchor="middle" class="b-wave-sub">Area non occupata</text>
+
+      {# Lobo di estensione marginale temporanea oltre il limite abituale #}
+      <path d="M 538 134
+               C 586 128 656 134 692 154
+               C 710 166 702 188 668 196
+               C 630 204 576 198 536 186 Z"
+            fill="rgba(212, 74, 80, 0.09)" stroke="rgba(212, 74, 80, 0.55)" stroke-width="1.2" stroke-dasharray="3 4"/>
+      <text x="654" y="118" text-anchor="middle" class="b-wave-label">ESTENSIONE MARGINALE</text>
+      <text x="654" y="218" text-anchor="middle" class="b-wave-sub">Temporanea · costo maggiore</text>
+
+      {# Area effettivamente occupata dalla manifestazione nebuliforme #}
+      <path d="M 248 164
+               C 242 130 282 108 346 106
+               C 416 104 502 114 544 138
+               C 570 154 566 184 530 202
+               C 484 224 394 226 326 218
+               C 274 212 252 192 248 164 Z"
+            fill="url(#b-terr-mist)" stroke="rgba(132, 204, 188, 0.56)" stroke-width="1.4" stroke-dasharray="4 3"/>
+      <text x="402" y="128" text-anchor="middle" class="b-wave-label">MANIFESTAZIONE ATTIVA</text>
+
+      {# Centro di coesione mobile con frecce di riorganizzazione #}
+      <ellipse cx="396" cy="168" rx="44" ry="24" fill="rgba(132, 204, 188, 0.22)"/>
+      <line x1="362" y1="168" x2="384" y2="168" stroke="rgba(132, 204, 188, 0.7)" stroke-width="1.2"/>
+      <line x1="408" y1="168" x2="430" y2="168" stroke="rgba(132, 204, 188, 0.7)" stroke-width="1.2"/>
+      <circle cx="396" cy="168" r="4.5" fill="#84ccbc"/>
+      <text x="396" y="204" text-anchor="middle" class="b-plane-node-sub">Centro di coesione mobile</text>
+    </svg>
+    {% elif pl.preset == "ricorrenza" %}
+    <svg class="b-planar-svg" viewBox="0 0 760 286" role="img" aria-label="Schema concettuale sul piano materiale della deformazione ambientale e della ricorrenza causale del Trickster: un ciclo spaziale ripetuto (configurazione iniziale, svolgimento nell'area deformata, condizione d'innesco e ripristino dei costrutti) scorre sopra la freccia lineare continua del tempo reale, lungo la quale persistono ricordi, ferite, stanchezza, Energia consumata e morte reale.">
+      <rect x="18" y="14" width="724" height="258" rx="4" class="b-plane-bg"/>
+      <text x="36" y="36" class="b-plane-title">PIANO MATERIALE · DEFORMAZIONE E RICORRENZA CAUSALE</text>
+      <text x="724" y="36" text-anchor="end" class="b-plane-sub">Nessun nuovo piano dell'Altrove · nessuna inversione temporale</text>
+
+      {# Fascia superiore: ciclo della configurazione spaziale sostenuta dalla matrice #}
+      <rect x="36" y="50" width="688" height="134" rx="4" fill="rgba(212, 74, 80, 0.035)" stroke="rgba(212, 74, 80, 0.32)" stroke-width="1" stroke-dasharray="5 4"/>
+      <text x="52" y="70" class="b-wave-label">AREA ALTERATA DALLA MATRICE SOMATICA</text>
+      <text x="708" y="70" text-anchor="end" class="b-wave-sub">Ripristinabili: topografia, oggetti e simulacri</text>
+
+      {# 3 nodi della sequenza spaziale #}
+      <rect x="54" y="86" width="186" height="54" rx="3" class="b-plane-node"/>
+      <text x="147" y="108" class="b-plane-node-title">01 · Configurazione iniziale</text>
+      <text x="147" y="126" class="b-plane-node-sub">Accessi, arredi e simulacri</text>
+
+      <rect x="287" y="86" width="186" height="54" rx="3" class="b-plane-node"/>
+      <text x="380" y="108" class="b-plane-node-title">02 · Svolgimento locale</text>
+      <text x="380" y="126" class="b-plane-node-sub">Interazioni fisiche effettive</text>
+
+      <rect x="520" y="86" width="186" height="54" rx="3" class="b-plane-node is-accent"/>
+      <text x="613" y="108" class="b-plane-node-title">03 · Condizione d'innesco</text>
+      <text x="613" y="126" class="b-plane-node-sub">Soglia definita dal Trickster</text>
+
+      {# Frecce orizzontali 01 -> 02 -> 03 #}
+      <line x1="242" y1="113" x2="283" y2="113" stroke="rgba(228,228,229,0.45)" stroke-width="1.3"/>
+      <polygon points="285,113 279,109.5 279,116.5" fill="rgba(228,228,229,0.55)"/>
+      <line x1="475" y1="113" x2="516" y2="113" stroke="rgba(228,228,229,0.45)" stroke-width="1.3"/>
+      <polygon points="518,113 512,109.5 512,116.5" fill="rgba(228,228,229,0.55)"/>
+
+      {# Arco di ritorno (ripristino spaziale da 03 a 01) #}
+      <path d="M 613 142 L 613 166 L 147 166 L 147 144" fill="none" stroke="rgba(212, 74, 80, 0.72)" stroke-width="1.4" stroke-dasharray="4 3"/>
+      <polygon points="147,141 143.5,147 150.5,147" fill="rgba(212, 74, 80, 0.85)"/>
+      <rect x="242" y="155" width="276" height="20" rx="3" class="b-plane-div-pill"/>
+      <text x="380" y="169" text-anchor="middle" class="b-wave-label">RIPRISTINO SPAZIALE · COSTO ENERGETICO</text>
+
+      {# Fascia inferiore: freccia lineare continua del tempo reale #}
+      <rect x="36" y="198" width="688" height="58" rx="4" fill="rgba(214, 168, 90, 0.04)" stroke="rgba(214, 168, 90, 0.34)" stroke-width="1"/>
+      <text x="52" y="218" class="b-wave-label is-gold">TEMPO REALE CONTINUO (NESSUN RIAVVOLGIMENTO)</text>
+      <line x1="52" y1="232" x2="698" y2="232" stroke="#d6a85a" stroke-width="1.6"/>
+      <polygon points="704,232 696,227.5 696,236.5" fill="#d6a85a"/>
+      <text x="52" y="247" class="b-wave-sub">Persistono sempre: ricordi · ferite reali · stanchezza · Energia spesa · morte reale</text>
+    </svg>
+    {% else %}
+    <svg class="b-planar-svg" viewBox="0 0 760 320" role="img" aria-label="Schema su due livelli planari: nel Piano materiale si trovano le abitazioni con gli ospiti dormienti e il feticcio acquatico; nelle Spiagge dell'Altrove si trova il nido onirico con il nucleo dell'Oneiros, uniti da una linea di ancoraggio dal feticcio e connessioni oniriche separate dagli ospiti.">
+      {# Livello superiore: Piano materiale #}
+      <rect x="18" y="16" width="724" height="122" rx="4" class="b-plane-bg"/>
+      <text x="34" y="38" class="b-plane-title">PIANO MATERIALE</text>
+      <text x="726" y="38" class="b-plane-sub">Prima del V stadio i corpi restano in questo piano</text>
+
+      {# Box 1: Abitazioni e ospiti dormienti #}
+      <rect x="44" y="54" width="210" height="66" rx="3" class="b-plane-node"/>
+      <text x="149" y="79" class="b-plane-node-title">Ospiti dormienti</text>
+      <text x="149" y="99" class="b-plane-node-sub">Abitazioni · Ha sul piano materiale</text>
+
+      {# Box 2: Feticcio acquatico #}
+      <rect x="292" y="54" width="176" height="66" rx="3" class="b-plane-node is-accent"/>
+      <text x="380" y="79" class="b-plane-node-title">Feticcio acquatico</text>
+      <text x="380" y="99" class="b-plane-node-sub">Ancoraggio materiale stabile</text>
+
+      {# Box 3: Altri ospiti dormienti #}
+      <rect x="506" y="54" width="210" height="66" rx="3" class="b-plane-node"/>
+      <text x="611" y="79" class="b-plane-node-title">Altri dormienti dell’area</text>
+      <text x="611" y="99" class="b-plane-node-sub">Collegamenti onirici separati</text>
+
+      {# Linea di confine tra i piani #}
+      <line x1="18" y1="158" x2="742" y2="158" class="b-plane-divider"/>
+
+      {# Livello inferiore: Le Spiagge (Altrove) #}
+      <rect x="18" y="178" width="724" height="126" rx="4" class="b-plane-bg is-altrove"/>
+      <text x="34" y="200" class="b-plane-title is-accent">LE SPIAGGE · ALTROVE</text>
+      <text x="726" y="200" class="b-plane-sub">Il nido è un costrutto nelle Spiagge, non un piano autonomo</text>
+
+      {# Nido onirico + nucleo individuale #}
+      <rect x="130" y="214" width="500" height="74" rx="4" class="b-plane-nest"/>
+      <text x="150" y="236" class="b-plane-nest-label">NIDO ONIRICO PERSISTENTE</text>
+      <rect x="286" y="244" width="188" height="34" rx="3" class="b-plane-core"/>
+      <text x="380" y="265" class="b-plane-node-title">Nucleo dell’Oneiros</text>
+
+      {# Connessioni (disegnate prima del pill Confine Planare) #}
+      <line x1="380" y1="120" x2="380" y2="244" class="b-plane-anchor-line"/>
+      <circle cx="380" cy="120" r="3.5" class="b-plane-dot is-accent"/>
+      <circle cx="380" cy="244" r="3.5" class="b-plane-dot is-accent"/>
+
+      <path d="M 149 120 C 149 166 205 178 210 214" class="b-plane-dream-line"/>
+      <path d="M 611 120 C 611 166 555 178 550 214" class="b-plane-dream-line"/>
+      <circle cx="149" cy="120" r="3" class="b-plane-dot"/>
+      <circle cx="611" cy="120" r="3" class="b-plane-dot"/>
+
+      {# Etichetta centrale di confine sopra la linea #}
+      <rect x="304" y="147" width="152" height="22" rx="3" class="b-plane-div-pill"/>
+      <text x="380" y="162" class="b-plane-div-label">CONFINE PLANARE</text>
+    </svg>
+    {% endif %}
+  </div>
+
+  {% if pl.preset == "territoriale" %}
+  <div class="b-hypno-legend">
+    <span class="b-hypno-leg-item"><i class="b-dot is-nrem" aria-hidden="true"></i> Territorio di ancoraggio (relazione ontologica)</span>
+    <span class="b-hypno-leg-item"><i class="b-dot is-rem" aria-hidden="true"></i> Manifestazione nebuliforme e centro mobile</span>
+  </div>
+  {% elif pl.preset == "ricorrenza" %}
+  <div class="b-hypno-legend">
+    <span class="b-hypno-leg-item"><i class="b-dot is-rem" aria-hidden="true"></i> Ciclo spaziale e comportamentale ricostituito dalla matrice</span>
+    <span class="b-hypno-leg-item"><i class="b-dot is-nrem" aria-hidden="true"></i> Avanzamento irreversibile del tempo e delle conseguenze reali</span>
+  </div>
+  {% else %}
+  <div class="b-hypno-legend">
+    <span class="b-hypno-leg-item"><i class="b-dot is-rem" aria-hidden="true"></i> Linea di ancoraggio (feticcio acquatico ↔ nido)</span>
+    <span class="b-hypno-leg-item"><i class="b-dot is-nrem" aria-hidden="true"></i> Connessioni oniriche (Ba degli ospiti dormienti)</span>
+  </div>
+  {% endif %}
+  {% if pl.piede %}<p class="b-block-footnote">{{ pl.piede }}</p>{% endif %}
+</figure>
+{% endif %}

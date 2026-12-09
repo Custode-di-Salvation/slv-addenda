@@ -1,0 +1,38 @@
+{% if visualizzazioni and visualizzazioni.alimentazione and visualizzazioni.alimentazione.categorie and visualizzazioni.alimentazione.categorie.length %}
+{% set diet = visualizzazioni.alimentazione %}
+<figure class="b-figure b-diet-box" aria-label="{{ diet.titolo or 'Profilo alimentare' }}">
+  <figcaption class="b-figure-head">
+    <span class="b-figure-kicker"><i class="fa-solid fa-utensils" aria-hidden="true"></i> Ecologia trofica</span>
+    <span class="b-figure-title">{{ diet.titolo or "Alimentazione" }}{% if diet.regime %} &middot; <span class="b-diet-regime">{{ diet.regime }}</span>{% endif %}</span>
+    {% if diet.nota %}<span class="b-figure-note">{{ diet.nota }}</span>{% endif %}
+  </figcaption>
+
+  {% if diet.fasciaPrevalenza %}
+  <div class="b-diet-balance" aria-label="Prevalenza qualitativa della dieta">
+    <div class="b-diet-bar" aria-hidden="true">
+      <span class="b-diet-bar-primary"></span>
+      <span class="b-diet-bar-secondary"></span>
+    </div>
+    <div class="b-diet-legend">
+      <span class="b-diet-leg-item is-primary"><i class="b-dot" aria-hidden="true"></i> {{ diet.fasciaPrevalenza.primariaLabel }}</span>
+      <span class="b-diet-leg-item is-secondary"><i class="b-dot" aria-hidden="true"></i> {{ diet.fasciaPrevalenza.secondariaLabel }}</span>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="b-diet-grid">
+    {% for cat in diet.categorie %}
+    <div class="b-diet-item is-{{ cat.gruppo or 'animale' }}">
+      <div class="b-diet-item-head">
+        <span class="b-diet-icon" aria-hidden="true"><i class="{{ cat.icona or 'fa-solid fa-circle-dot' }}"></i></span>
+        <div class="b-diet-item-titles">
+          <h4>{{ cat.nome }}</h4>
+          {% if cat.ruolo %}<span class="b-diet-role">{{ cat.ruolo }}</span>{% endif %}
+        </div>
+      </div>
+      {% if cat.descrizione %}<p class="b-diet-desc">{{ cat.descrizione }}</p>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</figure>
+{% endif %}

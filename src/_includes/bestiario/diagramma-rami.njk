@@ -1,0 +1,77 @@
+{% set diag = (visualizzazioni and visualizzazioni.diagrammi and visualizzazioni.diagrammi[moduloChiave]) if moduloChiave else (visualizzazioni and visualizzazioni.diagramma) %}
+{% if diag %}
+<figure class="b-figure b-diagram-box" aria-label="{{ diag.titolo or 'Diagramma strutturale' }}">
+  <figcaption class="b-figure-head">
+    <span class="b-figure-kicker"><i class="{{ diag.icona or 'fa-solid fa-diagram-project' }}" aria-hidden="true"></i> {{ diag.kicker or "Schema concettuale" }}</span>
+    <span class="b-figure-title">{{ diag.titolo }}</span>
+    {% if diag.nota %}<span class="b-figure-note">{{ diag.nota }}</span>{% endif %}
+  </figcaption>
+
+  <div class="b-diagram is-{{ diag.tipo or 'divergente' }}">
+    {% if diag.radice %}
+    <div class="b-diag-root">
+      <div class="b-diag-node is-root">
+        <div class="b-diag-node-head">
+          <strong>{{ diag.radice.titolo }}</strong>
+          {% if diag.radice.etichetta %}<span class="b-diag-badge">{{ diag.radice.etichetta }}</span>{% endif %}
+        </div>
+        {% if diag.radice.dettaglio %}<p>{{ diag.radice.dettaglio }}</p>{% endif %}
+      </div>
+    </div>
+    <div class="b-diag-connector" aria-hidden="true"></div>
+    {% endif %}
+
+    {% if diag.rami and diag.rami.length %}
+    <div class="b-diag-branches{% if diag.rami.length == 3 %} is-cols-3{% endif %}">
+      {% for ramo in diag.rami %}
+      <div class="b-diag-branch{% if ramo.accento %} is-accent{% endif %}">
+        {% if ramo.passi and ramo.passi.length %}
+          {% for passo in ramo.passi %}
+          <div class="b-diag-node{% if loop.last and ramo.accento %} is-accent{% endif %}">
+            <div class="b-diag-node-head">
+              <strong>{{ passo.titolo }}</strong>
+              {% if passo.etichetta %}<span class="b-diag-badge{% if passo.evidenza %} is-accent{% endif %}">{{ passo.etichetta }}</span>{% endif %}
+            </div>
+            {% if passo.dettaglio %}<p>{{ passo.dettaglio }}</p>{% endif %}
+          </div>
+          {% if not loop.last %}<div class="b-diag-step-arrow" aria-hidden="true"><i class="fa-solid fa-arrow-down"></i></div>{% endif %}
+          {% endfor %}
+        {% else %}
+        <div class="b-diag-node{% if ramo.accento %} is-accent{% endif %}">
+          <div class="b-diag-node-head">
+            <strong>{{ ramo.titolo }}</strong>
+            {% if ramo.etichetta %}<span class="b-diag-badge{% if ramo.accento %} is-accent{% endif %}">{{ ramo.etichetta }}</span>{% endif %}
+          </div>
+          {% if ramo.dettaglio %}<p>{{ ramo.dettaglio }}</p>{% endif %}
+        </div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if diag.esito %}
+    <div class="b-diag-connector is-merge" aria-hidden="true"></div>
+    <div class="b-diag-outcome">
+      <div class="b-diag-node{% if not diag.esitoSecondario %} is-accent{% endif %}">
+        <div class="b-diag-node-head">
+          <strong>{{ diag.esito.titolo }}</strong>
+          {% if diag.esito.etichetta %}<span class="b-diag-badge{% if not diag.esitoSecondario %} is-accent{% endif %}">{{ diag.esito.etichetta }}</span>{% endif %}
+        </div>
+        {% if diag.esito.dettaglio %}<p>{{ diag.esito.dettaglio }}</p>{% endif %}
+      </div>
+      {% if diag.esitoSecondario %}
+      <div class="b-diag-step-arrow" aria-hidden="true"><i class="fa-solid fa-arrow-down"></i></div>
+      <div class="b-diag-node is-accent">
+        <div class="b-diag-node-head">
+          <strong>{{ diag.esitoSecondario.titolo }}</strong>
+          {% if diag.esitoSecondario.etichetta %}<span class="b-diag-badge is-accent">{{ diag.esitoSecondario.etichetta }}</span>{% endif %}
+        </div>
+        {% if diag.esitoSecondario.dettaglio %}<p>{{ diag.esitoSecondario.dettaglio }}</p>{% endif %}
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+</figure>
+{% endif %}

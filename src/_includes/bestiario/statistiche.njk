@@ -1,0 +1,83 @@
+{% if statistiche %}
+<div class="b-stats-layout">
+  {% if statistiche.tratti %}
+  <div class="b-traits-block">
+    <div class="b-subblock-head">
+      <h3>Tratti fondamentali</h3>
+      <span class="b-scale-hint">Scala 1–5</span>
+    </div>
+    <div class="b-traits-grid">
+      {% for t in bestiarioMeta.tratti %}
+        {% set val = statistiche.tratti[t.chiave] %}
+        {% if val is defined and val !== null %}
+        <div class="b-trait-card">
+          <div class="b-trait-top">
+            <span class="b-trait-icon" aria-hidden="true"><i class="{{ t.icona }}"></i></span>
+            <div class="b-trait-names">
+              <span class="b-trait-sigla">{{ t.sigla }}</span>
+              <span class="b-trait-full">{{ t.nome }}</span>
+            </div>
+            <span class="b-trait-num">{{ val }}</span>
+          </div>
+          <div class="b-segments" role="meter" aria-label="{{ t.nome }}: {{ val }} su 5" aria-valuemin="1" aria-valuemax="5" aria-valuenow="{{ val }}">
+            {% for step in [1, 2, 3, 4, 5] %}
+            <span class="b-seg{% if step <= val %} is-filled{% endif %}" aria-hidden="true"></span>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  {% if statistiche.riserve %}
+  <div class="b-reserves-block">
+    <div class="b-subblock-head">
+      <h3>Riserve</h3>
+    </div>
+    <div class="b-reserves-grid">
+      {% for r in bestiarioMeta.riserve %}
+        {% set val = statistiche.riserve[r.chiave] %}
+        {% if val is defined and val !== null %}
+        <div class="b-reserve-card is-{{ r.chiave }}">
+          <span class="b-reserve-icon" aria-hidden="true"><i class="{{ r.icona }}"></i></span>
+          <div class="b-reserve-copy">
+            <span class="b-reserve-label">{{ r.nome }}</span>
+            <strong class="b-reserve-val">{{ val }}</strong>
+          </div>
+        </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  {% if statistiche.abilita and statistiche.abilita.length %}
+  <div class="b-skills-block">
+    <div class="b-subblock-head">
+      <h3>Abilità caratterizzanti</h3>
+      <span class="b-scale-hint">Scala 0–5</span>
+    </div>
+    <div class="b-skills-list">
+      {% for ab in statistiche.abilita %}
+        {% set abIcon = bestiarioMeta.abilitaIcone[ab.nome | lower] or bestiarioMeta.abilitaIconaDefault %}
+        <div class="b-skill-row">
+          <span class="b-skill-name"><i class="{{ abIcon }}" aria-hidden="true"></i> {{ ab.nome }}</span>
+          <div class="b-segments b-segments-skill" role="meter" aria-label="{{ ab.nome }}: livello {{ ab.livello }} su 5" aria-valuemin="0" aria-valuemax="5" aria-valuenow="{{ ab.livello }}">
+            {% for step in [1, 2, 3, 4, 5] %}
+            <span class="b-seg{% if step <= ab.livello %} is-filled{% endif %}" aria-hidden="true"></span>
+            {% endfor %}
+          </div>
+          <span class="b-meter-value">{{ ab.livello }}<span class="b-meter-max">/5</span></span>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  {% if statistiche.nota %}
+  <p class="b-block-footnote">{{ statistiche.nota }}</p>
+  {% endif %}
+</div>
+{% endif %}

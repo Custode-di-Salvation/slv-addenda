@@ -1,0 +1,36 @@
+{% set sc = (visualizzazioni and visualizzazioni[moduloChiave]) if moduloChiave else (visualizzazioni and visualizzazioni.strutturaEnergetica) %}
+{% if sc and sc.livelli and sc.livelli.length %}
+<figure class="b-figure b-concentric-box" aria-label="{{ sc.titolo or 'Struttura energetica' }}">
+  <figcaption class="b-figure-head">
+    <span class="b-figure-kicker"><i class="{{ sc.icona or 'fa-solid fa-bullseye' }}" aria-hidden="true"></i> {{ sc.kicker or "Organizzazione energetica" }}</span>
+    <span class="b-figure-title">{{ sc.titolo or "Struttura energetica" }}</span>
+    {% if sc.nota %}<span class="b-figure-note">{{ sc.nota }}</span>{% endif %}
+  </figcaption>
+
+  <div class="b-concentric-grid">
+    <div class="b-concentric-stage">
+      <svg class="b-concentric-svg" viewBox="0 0 280 280" role="img" aria-label="Schema concentrico concettuale della struttura energetica in tre livelli: nucleo individuale al centro, riserva energetica intermedia ed estensione periferica.">
+        <circle cx="140" cy="140" r="122" class="b-ring-outer"/>
+        <circle cx="140" cy="140" r="82" class="b-ring-mid"/>
+        <circle cx="140" cy="140" r="40" class="b-ring-core"/>
+        <line x1="140" y1="18" x2="140" y2="262" class="b-ring-axis"/>
+        <line x1="18" y1="140" x2="262" y2="140" class="b-ring-axis"/>
+        <text x="140" y="39" class="b-ring-num">03</text>
+        <text x="140" y="79" class="b-ring-num">02</text>
+        <text x="140" y="144" class="b-ring-num is-core">01</text>
+      </svg>
+    </div>
+    <ol class="b-concentric-legend">
+      {% for lv in sc.livelli %}
+      <li class="b-concentric-item is-level-{{ loop.index }}">
+        <span class="b-concentric-idx">0{{ loop.index }}</span>
+        <div class="b-concentric-copy">
+          <strong>{{ lv.nome }}</strong>
+          <p>{{ lv.funzione }}</p>
+        </div>
+      </li>
+      {% endfor %}
+    </ol>
+  </div>
+</figure>
+{% endif %}

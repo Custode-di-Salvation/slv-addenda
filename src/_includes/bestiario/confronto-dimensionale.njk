@@ -1,0 +1,959 @@
+{% if visualizzazioni and visualizzazioni.dimensioni %}
+{% set dim = visualizzazioni.dimensioni %}
+{# Scala metrica comune: base y=280 (0,0 m), top y=40 (3,0 m) -> 80 px per metro #}
+<figure class="b-figure b-scale-box" aria-label="{{ dim.titolo or 'Confronto dimensionale in scala' }}">
+  <figcaption class="b-figure-head">
+    <span class="b-figure-kicker"><i class="fa-solid fa-ruler-vertical" aria-hidden="true"></i> Biometria comparata</span>
+    <span class="b-figure-title">{{ dim.titolo or "Confronto dimensionale in scala" }}</span>
+    {% if dim.nota %}<span class="b-figure-note">{{ dim.nota }}</span>{% endif %}
+  </figcaption>
+
+  <div class="b-scale-stage">
+    {% if dim.preset == "cerbero" %}
+    <svg class="b-scale-svg" viewBox="0 0 760 330" role="img" aria-label="Diagramma comparativo in scala da 0 a 2 metri: essere umano di riferimento alto 1,75 metri affiancato a un Cerbero di taglia ridotta (0,70 metri al garrese) e a un Cerbero di taglia maggiore (1,50 metri al garrese).">
+      <defs>
+        <pattern id="b-range-hatch" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+          <line x1="0" y1="0" x2="0" y2="6" stroke="rgba(154,30,36,0.34)" stroke-width="1.5"/>
+        </pattern>
+      </defs>
+
+      {# Griglia metrica orizzontale (120px = 1,0 m; 0,0 m = y 280; 2,0 m = y 40) #}
+      <g class="b-svg-grid">
+        <line x1="56" y1="280" x2="736" y2="280" class="b-grid-base"/>
+        <line x1="56" y1="220" x2="736" y2="220" class="b-grid-minor"/>
+        <line x1="56" y1="160" x2="736" y2="160" class="b-grid-major"/>
+        <line x1="56" y1="100" x2="736" y2="100" class="b-grid-minor"/>
+        <line x1="56" y1="40"  x2="736" y2="40"  class="b-grid-major"/>
+        <line x1="56" y1="36"  x2="56"  y2="280" class="b-grid-axis"/>
+
+        <text x="48" y="284" class="b-svg-tick">0,0 m</text>
+        <text x="48" y="224" class="b-svg-tick b-svg-tick-minor">0,5 m</text>
+        <text x="48" y="164" class="b-svg-tick">1,0 m</text>
+        <text x="48" y="104" class="b-svg-tick b-svg-tick-minor">1,5 m</text>
+        <text x="48" y="44"  class="b-svg-tick">2,0 m</text>
+      </g>
+
+      {# 1) Essere umano di riferimento: 1,75 m -> 210 px -> top y=70, base y=280 #}
+      <g class="b-sil-human">
+        <line x1="88" y1="70" x2="174" y2="70" class="b-ref-line-human"/>
+        <text x="131" y="61" class="b-svg-callout-human">1,75 m</text>
+        <path d="M 131 70
+                 C 138 70 142.5 76 142.5 84
+                 C 142.5 91 139 96 135.5 98.5
+                 L 137 104.5
+                 C 147 107 155 111 157 121
+                 L 160.5 169
+                 C 161 175 158 179.5 154.5 179.5
+                 C 151 179.5 149 175 148.5 168
+                 L 146.5 132
+                 L 144.5 178
+                 L 148 228
+                 L 146 273
+                 L 152 278
+                 L 152 280
+                 L 137 280
+                 L 135 229
+                 L 131 192
+                 L 127 229
+                 L 125 280
+                 L 110 280
+                 L 110 278
+                 L 116 273
+                 L 114 228
+                 L 117.5 178
+                 L 115.5 132
+                 L 113.5 168
+                 C 113 175 111 179.5 107.5 179.5
+                 C 104 179.5 101 175 101.5 169
+                 L 105 121
+                 C 107 111 115 107 125 104.5
+                 L 126.5 98.5
+                 C 123 96 119.5 91 119.5 84
+                 C 119.5 76 124 70 131 70 Z"/>
+        <text x="131" y="302" class="b-svg-label">Essere umano</text>
+        <text x="131" y="317" class="b-svg-sublabel">Riferimento · 1,75 m</text>
+      </g>
+
+      {# 2) Cerbero taglia ridotta: 0,70 m al garrese -> y=196 #}
+      <g class="b-sil-creature">
+        <line x1="234" y1="196" x2="394" y2="196" class="b-ref-line-creature"/>
+        <circle cx="294" cy="196" r="2.8" fill="var(--accent)"/>
+        <line x1="294" y1="176" x2="294" y2="196" class="b-ref-line-creature-soft"/>
+        <text x="334" y="169" class="b-svg-callout">Garrese 0,70 m</text>
+        <path d="M 271 175
+                 L 276 167
+                 L 281 176
+                 C 286 184 290 192 296 196
+                 C 312 197 334 200 356 202
+                 C 365 203 372 206 377 211
+                 C 386 208 395 207 404 210
+                 C 405 212 403 214 399 214
+                 C 391 213 383 215 377 220
+                 C 380 231 378 242 373 252
+                 L 380 274
+                 L 384 278
+                 L 384 280
+                 L 370 280
+                 L 368 274
+                 L 362 252
+                 L 357 274
+                 L 360 278
+                 L 360 280
+                 L 348 280
+                 L 347 274
+                 L 352 244
+                 C 336 244 320 241 305 243
+                 L 302 274
+                 L 305 278
+                 L 305 280
+                 L 293 280
+                 L 293 274
+                 L 294 244
+                 L 287 274
+                 L 290 278
+                 L 290 280
+                 L 278 280
+                 L 278 275
+                 L 281 241
+                 C 276 234 273 224 273 214
+                 C 269 207 265 200 262 195
+                 L 246 195
+                 C 242 194 242 190 246 188
+                 L 256 186
+                 L 245 184
+                 C 244 180 249 177 258 176
+                 Z"/>
+        <text x="318" y="302" class="b-svg-label">Cerbero (taglia minore)</text>
+        <text x="318" y="317" class="b-svg-sublabel">Slanciata · 0,70 m al garrese</text>
+      </g>
+
+      {# 3) Cerbero taglia maggiore: 1,50 m al garrese -> y=100 #}
+      <g class="b-sil-creature">
+        <line x1="454" y1="100" x2="722" y2="100" class="b-ref-line-creature"/>
+        <circle cx="556" cy="100" r="3.2" fill="var(--accent)"/>
+        <line x1="556" y1="76" x2="556" y2="100" class="b-ref-line-creature-soft"/>
+        <text x="618" y="70" class="b-svg-callout">Garrese 1,50 m</text>
+        <path d="M 516 74
+                 L 524 60
+                 L 533 75
+                 C 542 87 549 96 558 100
+                 C 586 102 622 108 656 114
+                 C 672 117 684 123 692 132
+                 C 705 127 719 125 732 131
+                 C 734 134 731 138 724 138
+                 C 712 136 700 140 690 148
+                 C 695 168 692 192 683 214
+                 L 695 268
+                 L 702 276
+                 L 702 280
+                 L 677 280
+                 L 675 269
+                 L 665 218
+                 L 656 268
+                 L 662 276
+                 L 662 280
+                 L 638 280
+                 L 637 269
+                 L 646 205
+                 C 618 205 588 197 564 202
+                 L 559 268
+                 L 565 276
+                 L 565 280
+                 L 541 280
+                 L 541 269
+                 L 544 204
+                 L 532 268
+                 L 538 276
+                 L 538 280
+                 L 514 280
+                 L 514 271
+                 L 520 198
+                 C 510 185 505 166 506 144
+                 C 499 131 493 118 487 109
+                 L 462 110
+                 C 455 108 455 101 462 98
+                 L 480 94
+                 L 460 90
+                 C 459 83 468 78 484 76
+                 Z"/>
+        <text x="588" y="302" class="b-svg-label">Cerbero (taglia maggiore)</text>
+        <text x="588" y="317" class="b-svg-sublabel">Massiccia · 1,50 m al garrese</text>
+      </g>
+    </svg>
+    {% elif dim.preset == "crocuta" %}
+    <svg class="b-scale-svg" viewBox="0 0 760 330" role="img" aria-label="Diagramma comparativo in scala da 0 a 2 metri: essere umano di riferimento alto 1,75 metri affiancato a una Crocuta adulta in configurazione bestiale alta 1,20–1,50 metri al garrese e lunga 1,90–2,60 metri esclusa la coda.">
+      <defs>
+        <pattern id="b-range-hatch" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+          <line x1="0" y1="0" x2="0" y2="6" stroke="rgba(154,30,36,0.34)" stroke-width="1.5"/>
+        </pattern>
+      </defs>
+
+      {# Griglia metrica orizzontale (120px = 1,0 m; 0,0 m = y 280; 2,0 m = y 40) #}
+      <g class="b-svg-grid">
+        <line x1="56" y1="280" x2="736" y2="280" class="b-grid-base"/>
+        <line x1="56" y1="220" x2="736" y2="220" class="b-grid-minor"/>
+        <line x1="56" y1="160" x2="736" y2="160" class="b-grid-major"/>
+        <line x1="56" y1="100" x2="736" y2="100" class="b-grid-minor"/>
+        <line x1="56" y1="40"  x2="736" y2="40"  class="b-grid-major"/>
+        <line x1="56" y1="36"  x2="56"  y2="280" class="b-grid-axis"/>
+
+        <text x="48" y="284" class="b-svg-tick">0,0 m</text>
+        <text x="48" y="224" class="b-svg-tick b-svg-tick-minor">0,5 m</text>
+        <text x="48" y="164" class="b-svg-tick">1,0 m</text>
+        <text x="48" y="104" class="b-svg-tick b-svg-tick-minor">1,5 m</text>
+        <text x="48" y="44"  class="b-svg-tick">2,0 m</text>
+      </g>
+
+      {# 1) Essere umano di riferimento: 1,75 m -> 210 px -> top y=70, base y=280 #}
+      <g class="b-sil-human">
+        <line x1="112" y1="70" x2="198" y2="70" class="b-ref-line-human"/>
+        <text x="155" y="61" class="b-svg-callout-human">1,75 m</text>
+        <path d="M 155 70
+                 C 162 70 166.5 76 166.5 84
+                 C 166.5 91 163 96 159.5 98.5
+                 L 161 104.5
+                 C 171 107 179 111 181 121
+                 L 184.5 169
+                 C 185 175 182 179.5 178.5 179.5
+                 C 175 179.5 173 175 172.5 168
+                 L 170.5 132
+                 L 168.5 178
+                 L 172 228
+                 L 170 273
+                 L 176 278
+                 L 176 280
+                 L 161 280
+                 L 159 229
+                 L 155 192
+                 L 151 229
+                 L 149 280
+                 L 134 280
+                 L 134 278
+                 L 140 273
+                 L 138 228
+                 L 141.5 178
+                 L 139.5 132
+                 L 137.5 168
+                 C 137 175 135 179.5 131.5 179.5
+                 C 128 179.5 125 175 125.5 169
+                 L 129 121
+                 C 131 111 139 107 149 104.5
+                 L 150.5 98.5
+                 C 147 96 143.5 91 143.5 84
+                 C 143.5 76 148 70 155 70 Z"/>
+        <text x="155" y="302" class="b-svg-label">Essere umano</text>
+        <text x="155" y="317" class="b-svg-sublabel">Riferimento · 1,75 m</text>
+      </g>
+
+      {# 2) Crocuta bestiale adulta: garrese 1,20–1,50 m (y=136..100), dorso inclinato da ienide,
+         spalle alte, arti anteriori robusti, arti posteriori più corti, lunghezza 1,90–2,60 m #}
+      <g class="b-sil-creature">
+        {# Fascia intervallo garrese 1,20–1,50 m (y=100..136) #}
+        <rect x="292" y="100" width="388" height="36" fill="url(#b-range-hatch)" class="b-range-band"/>
+        <line x1="292" y1="100" x2="680" y2="100" class="b-ref-line-creature"/>
+        <line x1="292" y1="136" x2="680" y2="136" class="b-ref-line-creature-soft"/>
+        <circle cx="424" cy="100" r="3.2" fill="var(--accent)"/>
+        <line x1="424" y1="74" x2="424" y2="100" class="b-ref-line-creature-soft"/>
+        <text x="510" y="68" class="b-svg-callout">Garrese 1,20–1,50 m</text>
+
+        {# Quota lunghezza corporea (esclusa coda): ~2,4 m = 288 px (x=312..600) #}
+        <path d="M 358 76
+                 C 362 67 371 67 375 76
+                 C 386 81 398 89 412 96
+                 C 420 99 428 100 436 101
+                 C 464 106 498 117 532 128
+                 C 554 135 574 143 590 153
+                 C 604 155 618 164 628 180
+                 C 631 186 626 190 620 186
+                 C 610 177 601 169 592 167
+                 C 596 184 593 206 584 224
+                 L 595 268
+                 L 602 276
+                 L 602 280
+                 L 578 280
+                 L 576 268
+                 L 566 226
+                 L 557 268
+                 L 563 276
+                 L 563 280
+                 L 540 280
+                 L 539 268
+                 L 546 218
+                 C 514 218 476 206 444 202
+                 L 438 268
+                 L 445 276
+                 L 445 280
+                 L 418 280
+                 L 418 268
+                 L 420 202
+                 L 404 268
+                 L 411 276
+                 L 411 280
+                 L 384 280
+                 L 384 269
+                 L 392 194
+                 C 378 182 370 163 368 142
+                 C 359 131 350 120 340 114
+                 L 314 114
+                 C 307 112 307 104 314 100
+                 L 334 95
+                 L 312 91
+                 C 311 84 322 78 342 76
+                 Z"/>
+        <text x="468" y="302" class="b-svg-label">Crocuta adulta (forma bestiale)</text>
+        <text x="468" y="317" class="b-svg-sublabel">Lunghezza 1,90–2,60 m (coda esclusa) · 160–280 kg</text>
+      </g>
+    </svg>
+    {% elif dim.preset == "chupacabra" %}
+    <svg class="b-scale-svg" viewBox="0 0 760 330" role="img" aria-label="Diagramma comparativo in scala da 0 a 2 metri: essere umano di riferimento (1,75 m) affiancato allo stesso Chupacabra adulto in condizione ordinaria quadrupede (garrese 0,40–0,65 m, 15–30 kg), ordinaria bipede (0,90–1,30 m) e in saturazione avanzata bipede (1,40–1,70 m, garrese quadrupede 0,65–0,90 m, 35–60 kg).">
+      <defs>
+        <pattern id="b-range-hatch" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+          <line x1="0" y1="0" x2="0" y2="6" stroke="rgba(154,30,36,0.34)" stroke-width="1.5"/>
+        </pattern>
+      </defs>
+
+      {# Griglia metrica orizzontale (120px = 1,0 m; 0,0 m = y 280; 2,0 m = y 40) #}
+      <g class="b-svg-grid">
+        <line x1="56" y1="280" x2="736" y2="280" class="b-grid-base"/>
+        <line x1="56" y1="220" x2="736" y2="220" class="b-grid-minor"/>
+        <line x1="56" y1="160" x2="736" y2="160" class="b-grid-major"/>
+        <line x1="56" y1="100" x2="736" y2="100" class="b-grid-minor"/>
+        <line x1="56" y1="40"  x2="736" y2="40"  class="b-grid-major"/>
+        <line x1="56" y1="36"  x2="56"  y2="280" class="b-grid-axis"/>
+
+        <text x="48" y="284" class="b-svg-tick">0,0 m</text>
+        <text x="48" y="224" class="b-svg-tick b-svg-tick-minor">0,5 m</text>
+        <text x="48" y="164" class="b-svg-tick">1,0 m</text>
+        <text x="48" y="104" class="b-svg-tick b-svg-tick-minor">1,5 m</text>
+        <text x="48" y="44"  class="b-svg-tick">2,0 m</text>
+      </g>
+
+      {# 1) Essere umano di riferimento: 1,75 m -> y=70..280, x=116 #}
+      <g class="b-sil-human">
+        <line x1="76" y1="70" x2="156" y2="70" class="b-ref-line-human"/>
+        <text x="116" y="61" class="b-svg-callout-human">1,75 m</text>
+        <path d="M 116 70
+                 C 123 70 127.5 76 127.5 84
+                 C 127.5 91 124 96 120.5 98.5
+                 L 122 104.5
+                 C 132 107 140 111 142 121
+                 L 145.5 169
+                 C 146 175 143 179.5 139.5 179.5
+                 C 136 179.5 134 175 133.5 168
+                 L 131.5 132
+                 L 129.5 178
+                 L 133 228
+                 L 131 273
+                 L 137 278
+                 L 137 280
+                 L 122 280
+                 L 120 229
+                 L 116 192
+                 L 112 229
+                 L 110 280
+                 L 95 280
+                 L 95 278
+                 L 101 273
+                 L 99 228
+                 L 102.5 178
+                 L 100.5 132
+                 L 98.5 168
+                 C 98 175 96 179.5 92.5 179.5
+                 C 89 179.5 86 175 86.5 169
+                 L 90 121
+                 C 92 111 100 107 110 104.5
+                 L 111.5 98.5
+                 C 108 96 104.5 91 104.5 84
+                 C 104.5 76 109 70 116 70 Z"/>
+        <text x="116" y="302" class="b-svg-label">Essere umano</text>
+        <text x="116" y="317" class="b-svg-sublabel">Riferimento · 1,75 m</text>
+      </g>
+
+      {# 2) Chupacabra ordinario quadrupede: garrese 0,40–0,65 m (y=232..202), x=276 #}
+      <g class="b-sil-creature">
+        <rect x="214" y="202" width="124" height="30" fill="url(#b-range-hatch)" class="b-range-band"/>
+        <line x1="214" y1="202" x2="338" y2="202" class="b-ref-line-creature"/>
+        <line x1="214" y1="232" x2="338" y2="232" class="b-ref-line-creature-soft"/>
+        <text x="276" y="191" class="b-svg-callout">Garrese 0,40–0,65 m</text>
+        <path d="M 236 199
+                 C 242 197 248 200 254 203
+                 L 259 197 L 262 203
+                 L 268 197 L 271 204
+                 L 278 198 L 281 205
+                 L 289 200 L 292 207
+                 C 302 208 312 212 319 219
+                 L 328 228
+                 C 330 230 328 232 325 230
+                 L 317 224
+                 C 320 235 318 248 313 258
+                 L 321 275 L 325 278 L 325 280 L 313 280 L 311 275 L 304 257
+                 L 298 275 L 301 278 L 301 280 L 290 280 L 289 275 L 296 249
+                 C 282 248 268 245 257 247
+                 L 254 275 L 257 278 L 257 280 L 246 280 L 246 275 L 248 247
+                 L 241 275 L 244 278 L 244 280 L 234 280 L 234 276 L 239 243
+                 C 234 236 232 227 233 219
+                 L 220 217
+                 C 216 215 216 209 221 206
+                 C 226 202 231 200 236 199 Z"/>
+        <text x="276" y="302" class="b-svg-label">Ordinario (quadr.)</text>
+        <text x="276" y="317" class="b-svg-sublabel">15–30 kg · 0,40–0,65 m</text>
+      </g>
+
+      {# 3) Chupacabra ordinario bipede: 0,90–1,30 m (y=172..124), x=448 #}
+      <g class="b-sil-creature">
+        <rect x="394" y="124" width="108" height="48" fill="url(#b-range-hatch)" class="b-range-band"/>
+        <line x1="394" y1="124" x2="502" y2="124" class="b-ref-line-creature"/>
+        <line x1="394" y1="172" x2="502" y2="172" class="b-ref-line-creature-soft"/>
+        <text x="448" y="114" class="b-svg-callout">Bipede 0,90–1,30 m</text>
+        <path d="M 432 126
+                 C 441 124 449 128 453 136
+                 L 461 133 L 457 141
+                 L 467 140 L 461 149
+                 L 471 150 L 465 159
+                 L 474 162 L 467 171
+                 C 471 183 472 197 468 211
+                 L 480 227 C 482 230 479 232 476 229 L 465 217
+                 L 473 248 L 466 274 L 472 278 L 472 280 L 456 280 L 455 274 L 461 248
+                 L 452 224
+                 L 442 250 L 444 274 L 449 278 L 449 280 L 434 280 L 433 275 L 431 248
+                 L 439 216
+                 C 433 203 431 187 434 172
+                 L 418 192 C 415 196 411 194 413 189 L 428 166
+                 L 414 176 C 411 178 408 175 411 171 L 428 156
+                 C 424 152 417 149 415 144
+                 C 414 137 422 129 432 126 Z"/>
+        <text x="448" y="302" class="b-svg-label">Ordinario (bipede)</text>
+        <text x="448" y="317" class="b-svg-sublabel">Inclinato · 0,90–1,30 m</text>
+      </g>
+
+      {# 4) Stesso esemplare in saturazione avanzata bipede: 1,40–1,70 m (y=112..76), x=634 #}
+      <g class="b-sil-creature">
+        <rect x="562" y="76" width="144" height="36" fill="url(#b-range-hatch)" class="b-range-band"/>
+        <line x1="562" y1="76"  x2="706" y2="76"  class="b-ref-line-creature"/>
+        <line x1="562" y1="112" x2="706" y2="112" class="b-ref-line-creature-soft"/>
+        <text x="634" y="66" class="b-svg-callout">Saturazione 1,40–1,70 m</text>
+        <path d="M 612 78
+                 C 625 75 636 81 642 91
+                 L 655 85 L 648 98
+                 L 663 95 L 654 109
+                 L 669 109 L 659 123
+                 L 673 125 L 662 139
+                 L 675 144 L 664 157
+                 C 670 175 671 196 664 214
+                 L 681 235 C 684 239 680 242 676 238 L 660 222
+                 L 671 251 L 663 273 L 671 278 L 671 280 L 649 280 L 648 273 L 655 250
+                 L 642 221
+                 L 628 250 L 630 273 L 637 278 L 637 280 L 616 280 L 615 274 L 612 248
+                 L 623 212
+                 C 614 195 611 173 615 151
+                 L 592 180 C 588 185 582 182 585 175 L 607 143
+                 L 587 157 C 583 160 578 156 582 150 L 606 129
+                 C 599 124 589 119 587 111
+                 C 585 101 597 84 612 78 Z"/>
+        <text x="634" y="302" class="b-svg-label">Saturazione (bipede)</text>
+        <text x="634" y="317" class="b-svg-sublabel">35–60 kg · Garrese 0,65–0,90 m</text>
+      </g>
+    </svg>
+    {% elif dim.preset == "hiraeth" %}
+    <svg class="b-scale-svg" viewBox="0 0 760 330" role="img" aria-label="Confronto indicativo in scala rispetto a un essere umano alto 1,75 metri delle quattro condizioni di estensione dell'Hiraeth: quiescenza (da pochi centimetri a circa 1 metro), manifestazione concentrata (2–5 metri di diametro), manifestazione diffusa (10–20 metri) e manifestazione estesa (diverse decine di metri).">
+      <defs>
+        <radialGradient id="b-hiraeth-core" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="rgba(132, 204, 188, 0.52)"/>
+          <stop offset="58%" stop-color="rgba(104, 172, 158, 0.22)"/>
+          <stop offset="100%" stop-color="rgba(104, 172, 158, 0.03)"/>
+        </radialGradient>
+        <radialGradient id="b-hiraeth-mid" cx="48%" cy="52%" r="52%">
+          <stop offset="0%" stop-color="rgba(132, 204, 188, 0.34)"/>
+          <stop offset="62%" stop-color="rgba(104, 172, 158, 0.14)"/>
+          <stop offset="100%" stop-color="rgba(104, 172, 158, 0.02)"/>
+        </radialGradient>
+        <linearGradient id="b-hiraeth-wide" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="rgba(116, 188, 172, 0.18)"/>
+          <stop offset="65%" stop-color="rgba(116, 188, 172, 0.09)"/>
+          <stop offset="100%" stop-color="rgba(116, 188, 172, 0.02)"/>
+        </linearGradient>
+      </defs>
+
+      {# Griglia metrica (60px = 1,0 m; 0,0 m = y 280; 4,0 m = y 40) #}
+      <g class="b-svg-grid">
+        <line x1="56" y1="280" x2="736" y2="280" class="b-grid-base"/>
+        <line x1="56" y1="220" x2="736" y2="220" class="b-grid-major"/>
+        <line x1="56" y1="160" x2="736" y2="160" class="b-grid-major"/>
+        <line x1="56" y1="100" x2="736" y2="100" class="b-grid-major"/>
+        <line x1="56" y1="40"  x2="736" y2="40"  class="b-grid-major"/>
+        <line x1="56" y1="36"  x2="56"  y2="280" class="b-grid-axis"/>
+
+        <text x="48" y="284" class="b-svg-tick">0,0 m</text>
+        <text x="48" y="224" class="b-svg-tick">1,0 m</text>
+        <text x="48" y="164" class="b-svg-tick">2,0 m</text>
+        <text x="48" y="104" class="b-svg-tick">3,0 m</text>
+        <text x="48" y="44"  class="b-svg-tick">4,0 m</text>
+      </g>
+
+      {# 1) Essere umano di riferimento: 1,75 m -> 105 px -> top y=175, base y=280 #}
+      <g class="b-sil-human">
+        <line x1="74" y1="175" x2="142" y2="175" class="b-ref-line-human"/>
+        <text x="108" y="167" class="b-svg-callout-human">1,75 m</text>
+        <g transform="translate(108, 280) scale(0.75) translate(-131, -280)">
+          <path d="M 131 140
+                   C 136 140 139.5 144 139.5 149.5
+                   C 139.5 154 137 157.5 134.5 159
+                   L 135.5 163
+                   C 143 164.5 149 167 150.5 174
+                   L 153 206
+                   C 153.5 210 151 213 148.5 213
+                   C 146 213 144.5 210 144 205
+                   L 142.5 181
+                   L 141 212
+                   L 143.5 245
+                   L 142 275
+                   L 146.5 278.5
+                   L 146.5 280
+                   L 135.5 280
+                   L 134 246
+                   L 131 221
+                   L 128 246
+                   L 126.5 280
+                   L 115.5 280
+                   L 115.5 278.5
+                   L 120 275
+                   L 118.5 245
+                   L 121 212
+                   L 119.5 181
+                   L 118 205
+                   C 117.5 210 116 213 113.5 213
+                   C 111 213 108.5 210 109 206
+                   L 111.5 174
+                   C 113 167 119 164.5 126.5 163
+                   L 127.5 159
+                   C 125 157.5 122.5 154 122.5 149.5
+                   C 122.5 144 126 140 131 140 Z"/>
+        </g>
+        <text x="108" y="302" class="b-svg-label">Essere umano</text>
+        <text x="108" y="317" class="b-svg-sublabel">Rif. · 1,75 m</text>
+      </g>
+
+      {# 2) Quiescenza: da pochi centimetri a ~1,0 m (60 px max) #}
+      <g>
+        <ellipse cx="228" cy="248" rx="28" ry="23" fill="url(#b-hiraeth-core)" stroke="rgba(132, 204, 188, 0.55)" stroke-width="1.2" stroke-dasharray="3 3"/>
+        <circle cx="228" cy="248" r="4" fill="#84ccbc"/>
+        <line x1="198" y1="220" x2="258" y2="220" stroke="rgba(132, 204, 188, 0.45)" stroke-width="1" stroke-dasharray="3 3"/>
+        <text x="228" y="211" text-anchor="middle" class="b-svg-callout">Pochi cm – ~1 m</text>
+        <text x="228" y="302" class="b-svg-label">Quiescenza</text>
+        <text x="228" y="317" class="b-svg-sublabel">Struttura contratta</text>
+      </g>
+
+      {# 3) Manifestazione concentrata: 2–5 m di diametro (rappresentata ~3,3 m = 198 px) #}
+      <g>
+        <path d="M 304 196
+                 C 298 154 326 112 368 104
+                 C 404 97 446 104 474 132
+                 C 500 158 502 204 482 238
+                 C 462 268 420 277 376 275
+                 C 334 273 309 238 304 196 Z"
+              fill="url(#b-hiraeth-mid)" stroke="rgba(132, 204, 188, 0.48)" stroke-width="1.3" stroke-dasharray="4 4"/>
+        <ellipse cx="394" cy="192" rx="46" ry="34" fill="url(#b-hiraeth-core)"/>
+        <circle cx="394" cy="192" r="4" fill="#84ccbc"/>
+        <line x1="302" y1="92" x2="494" y2="92" class="b-ref-line-creature"/>
+        <text x="398" y="83" text-anchor="middle" class="b-svg-callout">Diametro 2–5 m</text>
+        <text x="398" y="302" class="b-svg-label">Concentrata</text>
+        <text x="398" y="317" class="b-svg-sublabel">Alta densità locale</text>
+      </g>
+
+      {# 4) Manifestazione diffusa (10–20 m) ed estesa (decine di metri): campi fuori scala locale #}
+      <g>
+        {# Fascia Estesa (decine di metri, densità minore) #}
+        <rect x="530" y="50" width="204" height="228" rx="4" fill="url(#b-hiraeth-wide)" stroke="rgba(132, 204, 188, 0.24)" stroke-width="1" stroke-dasharray="5 5"/>
+        <text x="544" y="72" text-anchor="start" class="b-wave-label">ESTESA · DECINE DI METRI →</text>
+        <text x="544" y="89" text-anchor="start" class="b-wave-sub">Fuori scala · densità locale ridotta</text>
+
+        {# Fascia Diffusa (10–20 m) #}
+        <rect x="544" y="122" width="176" height="146" rx="4" fill="url(#b-hiraeth-wide)" stroke="rgba(132, 204, 188, 0.42)" stroke-width="1.2" stroke-dasharray="4 4"/>
+        <text x="558" y="146" text-anchor="start" class="b-wave-label is-gold">DIFFUSA · 10–20 M →</text>
+        <text x="558" y="163" text-anchor="start" class="b-wave-sub">Più ambienti o soggetti esposti</text>
+
+        <circle cx="614" cy="214" r="3.8" fill="#84ccbc"/>
+        <ellipse cx="614" cy="214" rx="34" ry="22" fill="url(#b-hiraeth-core)"/>
+        <text x="614" y="252" text-anchor="middle" class="b-wave-sub">Centro di coesione mobile</text>
+
+        <text x="632" y="302" class="b-svg-label">Diffusa ed estesa</text>
+        <text x="632" y="317" class="b-svg-sublabel">10–20 m · decine di metri</text>
+      </g>
+    </svg>
+    {% elif dim.preset == "widowmaker" %}
+    <svg class="b-scale-svg" viewBox="0 0 760 330" role="img" aria-label="Confronto biometrico in scala del Widowmaker adulto rispetto a una figura umana di 1,75 metri: vista laterale orizzontale in sospensione sotto un ramo (corpo principale 1,30–1,80 metri, estensione longitudinale complessiva 2,50–3,50 metri) e vista dorsale separata con le sei appendici dispiegate (apertura massima degli arti 3,00–4,50 metri), senza postura eretta.">
+      {# Scala metrica comune: 52 px = 1,0 m -> 0,0 m = y 280; 4,0 m = y 72 #}
+      <g class="b-svg-grid">
+        <line x1="56" y1="280" x2="736" y2="280" class="b-grid-base"/>
+        <line x1="56" y1="228" x2="736" y2="228" class="b-grid-major"/>
+        <line x1="56" y1="176" x2="736" y2="176" class="b-grid-major"/>
+        <line x1="56" y1="124" x2="736" y2="124" class="b-grid-major"/>
+        <line x1="56" y1="72"  x2="736" y2="72"  class="b-grid-major"/>
+        <line x1="56" y1="48"  x2="56"  y2="280" class="b-grid-axis"/>
+
+        <text x="48" y="284" class="b-svg-tick">0,0 m</text>
+        <text x="48" y="232" class="b-svg-tick">1,0 m</text>
+        <text x="48" y="180" class="b-svg-tick">2,0 m</text>
+        <text x="48" y="128" class="b-svg-tick">3,0 m</text>
+        <text x="48" y="76"  class="b-svg-tick">4,0 m</text>
+      </g>
+
+      {# 1) Essere umano di riferimento: 1,75 m -> 91 px -> top y=189, base y=280 #}
+      <g class="b-sil-human">
+        <line x1="76" y1="189" x2="138" y2="189" class="b-ref-line-human"/>
+        <text x="107" y="181" class="b-svg-callout-human">1,75 m</text>
+        <g transform="translate(107, 280) scale(0.65) translate(-131, -280)">
+          <path d="M 131 140
+                   C 136 140 139.5 144 139.5 149.5
+                   C 139.5 154 137 157.5 134.5 159
+                   L 135.5 163
+                   C 143 164.5 149 167 150.5 174
+                   L 153 206
+                   C 153.5 210 151 213 148.5 213
+                   C 146 213 144.5 210 144 205
+                   L 142.5 181
+                   L 141 212
+                   L 143.5 245
+                   L 142 275
+                   L 146.5 278.5
+                   L 146.5 280
+                   L 135.5 280
+                   L 134 246
+                   L 131 221
+                   L 128 246
+                   L 126.5 280
+                   L 115.5 280
+                   L 115.5 278.5
+                   L 120 275
+                   L 118.5 245
+                   L 121 212
+                   L 119.5 181
+                   L 118 205
+                   C 117.5 210 116 213 113.5 213
+                   C 111 213 108.5 210 109 206
+                   L 111.5 174
+                   C 113 167 119 164.5 126.5 163
+                   L 127.5 159
+                   C 125 157.5 122.5 154 122.5 149.5
+                   C 122.5 144 126 140 131 140 Z"/>
+        </g>
+        <text x="107" y="302" class="b-svg-label">Essere umano</text>
+        <text x="107" y="317" class="b-svg-sublabel">Scala · 1,75 m</text>
+      </g>
+
+      {# 2) Vista laterale in sospensione orizzontale (stessa scala 52 px = 1,0 m):
+         Corpo principale ~1,55 m = 81 px (x=272..358); estensione longitudinale ~3,0 m = 156 px (x=234..394) #}
+      <g class="b-sil-creature">
+        {# Ramo portante superiore schematico #}
+        <path style="fill:none;stroke:rgba(214,168,90,0.34);stroke-width:3.6" stroke-linecap="round"
+              d="M 214 148 C 266 144 344 145 416 150"/>
+
+        {# Quota estensione longitudinale 2,50–3,50 m #}
+        <line x1="234" y1="104" x2="394" y2="104" class="b-ref-line-creature"/>
+        <line x1="234" y1="99"  x2="234" y2="109" class="b-ref-line-creature"/>
+        <line x1="394" y1="99"  x2="394" y2="109" class="b-ref-line-creature"/>
+        <text x="314" y="94" text-anchor="middle" class="b-svg-callout">Estensione 2,50–3,50 m</text>
+
+        {# Sagoma ligniforme orizzontale sospesa: asse nodoso + 6 appendici articolate uncinate #}
+        <path d="M 271 190
+                 C 276 184 294 182 316 183
+                 C 337 184 351 186 359 191
+                 C 354 198 338 200 316 199
+                 C 294 198 276 196 271 190 Z"/>
+        <g style="fill:none;stroke:rgba(218,212,202,0.82);stroke-width:2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path style="fill:none" d="M 281 187 L 256 172 L 236 181 L 233 189"/>
+          <path style="fill:none" d="M 287 194 L 263 207 L 243 201 L 239 195"/>
+          <path style="fill:none" d="M 307 185 L 294 163 L 287 146 L 293 143"/>
+          <path style="fill:none" d="M 323 185 L 334 162 L 341 146 L 335 143"/>
+          <path style="fill:none" d="M 346 188 L 371 165 L 387 148 L 381 144"/>
+          <path style="fill:none" d="M 350 194 L 375 205 L 393 197 L 390 191"/>
+        </g>
+        {# Nodi articolari ispessiti #}
+        <g style="fill:rgba(212,74,80,0.85);stroke:none">
+          <circle cx="256" cy="172" r="2.1"/>
+          <circle cx="263" cy="207" r="2.1"/>
+          <circle cx="294" cy="163" r="2.1"/>
+          <circle cx="334" cy="162" r="2.1"/>
+          <circle cx="371" cy="165" r="2.1"/>
+          <circle cx="375" cy="205" r="2.1"/>
+        </g>
+
+        {# Quota corpo principale 1,30–1,80 m #}
+        <line x1="271" y1="234" x2="359" y2="234" class="b-ref-line-creature-soft"/>
+        <line x1="271" y1="229" x2="271" y2="239" class="b-ref-line-creature-soft"/>
+        <line x1="359" y1="229" x2="359" y2="239" class="b-ref-line-creature-soft"/>
+        <text x="315" y="252" text-anchor="middle" class="b-wave-sub">Corpo 1,30–1,80 m</text>
+
+        <text x="315" y="302" class="b-svg-label">Vista longitudinale</text>
+        <text x="315" y="317" class="b-svg-sublabel">Sospensione orizzontale</text>
+      </g>
+
+      {# Divisore verticale tra vista laterale e vista dorsale separata #}
+      <line x1="454" y1="54" x2="454" y2="274" stroke="rgba(255,255,255,0.09)" stroke-width="1" stroke-dasharray="4 4"/>
+
+      {# 3) Vista dorsale separata ad arti dispiegati (stessa scala 52 px = 1,0 m):
+         Apertura 3,00–4,50 m -> ~3,75 m rappresentati = 195 px (x=500..695) #}
+      <g class="b-sil-creature">
+        <line x1="500" y1="84" x2="696" y2="84" class="b-ref-line-creature"/>
+        <line x1="500" y1="79" x2="500" y2="89" class="b-ref-line-creature"/>
+        <line x1="696" y1="79" x2="696" y2="89" class="b-ref-line-creature"/>
+        <text x="598" y="74" text-anchor="middle" class="b-svg-callout">Apertura 3,00–4,50 m</text>
+
+        {# Asse corporeo dorsale (~1,6 m = 83 px, y=143..227) con regione cefalica poco distinta #}
+        <path d="M 598 142
+                 C 603 142 606 151 605 167
+                 C 607 187 605 212 598 228
+                 C 591 212 589 187 591 167
+                 C 590 151 593 142 598 142 Z"/>
+
+        {# Sei appendici principali (3 paia: anteriore prensile + 2 paia locomotori) con nodi articolari e uncini #}
+        <g style="fill:none;stroke:rgba(218,212,202,0.82);stroke-width:2.5" stroke-linecap="round" stroke-linejoin="round">
+          {# Paio anteriore (presa e manipolazione) #}
+          <path style="fill:none" d="M 593 158 L 552 134 L 514 118 L 506 126"/>
+          <path style="fill:none" d="M 603 158 L 644 134 L 682 118 L 690 126"/>
+          {# Paio mediano (locomozione e apertura massima) #}
+          <path style="fill:none" d="M 591 182 L 544 175 L 501 184 L 507 193"/>
+          <path style="fill:none" d="M 605 182 L 652 175 L 695 184 L 689 193"/>
+          {# Paio posteriore (sospensione e stabilizzazione) #}
+          <path style="fill:none" d="M 593 207 L 551 226 L 516 246 L 525 252"/>
+          <path style="fill:none" d="M 603 207 L 645 226 L 680 246 L 671 252"/>
+        </g>
+        {# Nodi articolari #}
+        <g style="fill:rgba(212,74,80,0.85);stroke:none">
+          <circle cx="552" cy="134" r="2.2"/>
+          <circle cx="644" cy="134" r="2.2"/>
+          <circle cx="544" cy="175" r="2.2"/>
+          <circle cx="652" cy="175" r="2.2"/>
+          <circle cx="551" cy="226" r="2.2"/>
+          <circle cx="645" cy="226" r="2.2"/>
+        </g>
+
+        <text x="598" y="268" text-anchor="middle" class="b-wave-sub">6 appendici · 3 paia articolate</text>
+        <text x="598" y="302" class="b-svg-label">Vista dorsale</text>
+        <text x="598" y="317" class="b-svg-sublabel">Apertura degli arti</text>
+      </g>
+    </svg>
+    {% else %}
+    <svg class="b-scale-svg" viewBox="0 0 760 330" role="img" aria-label="Diagramma comparativo in scala da 0 a 3 metri: essere umano di riferimento alto 1,75 metri affiancato alla creatura in postura quadrupede (1,0–1,3 metri al garrese) e in postura eretta (2,0–2,5 metri).">
+      <defs>
+        <pattern id="b-range-hatch" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+          <line x1="0" y1="0" x2="0" y2="6" stroke="rgba(154,30,36,0.34)" stroke-width="1.5"/>
+        </pattern>
+      </defs>
+
+      {# Griglia metrica orizzontale (80px = 1,0 m; 0 m = y 280; 3,0 m = y 40) #}
+      <g class="b-svg-grid">
+        <line x1="56" y1="280" x2="736" y2="280" class="b-grid-base"/>
+        <line x1="56" y1="240" x2="736" y2="240" class="b-grid-minor"/>
+        <line x1="56" y1="200" x2="736" y2="200" class="b-grid-major"/>
+        <line x1="56" y1="160" x2="736" y2="160" class="b-grid-minor"/>
+        <line x1="56" y1="120" x2="736" y2="120" class="b-grid-major"/>
+        <line x1="56" y1="80"  x2="736" y2="80"  class="b-grid-minor"/>
+        <line x1="56" y1="40"  x2="736" y2="40"  class="b-grid-major"/>
+
+        {# Asse verticale sinistro #}
+        <line x1="56" y1="36" x2="56" y2="280" class="b-grid-axis"/>
+
+        {# Etichette metriche #}
+        <text x="48" y="284" class="b-svg-tick">0,0 m</text>
+        <text x="48" y="244" class="b-svg-tick b-svg-tick-minor">0,5 m</text>
+        <text x="48" y="204" class="b-svg-tick">1,0 m</text>
+        <text x="48" y="164" class="b-svg-tick b-svg-tick-minor">1,5 m</text>
+        <text x="48" y="124" class="b-svg-tick">2,0 m</text>
+        <text x="48" y="84"  class="b-svg-tick b-svg-tick-minor">2,5 m</text>
+        <text x="48" y="44"  class="b-svg-tick">3,0 m</text>
+      </g>
+
+      {# 1) Essere umano di riferimento: 1,75 m -> 140 px -> top y=140, base y=280 #}
+      <g class="b-sil-human">
+        <line x1="88" y1="140" x2="174" y2="140" class="b-ref-line-human"/>
+        <text x="131" y="133" class="b-svg-callout-human">1,75 m</text>
+        {# Sagoma umana naturalistica proporzionata (head ~19px, top y=140, piedi y=280) #}
+        <path d="M 131 140
+                 C 136 140 139.5 144 139.5 149.5
+                 C 139.5 154 137 157.5 134.5 159
+                 L 135.5 163
+                 C 143 164.5 149 167 150.5 174
+                 L 153 206
+                 C 153.5 210 151 213 148.5 213
+                 C 146 213 144.5 210 144 205
+                 L 142.5 181
+                 L 141 212
+                 L 143.5 245
+                 L 142 275
+                 L 146.5 278.5
+                 L 146.5 280
+                 L 135.5 280
+                 L 134 246
+                 L 131 221
+                 L 128 246
+                 L 126.5 280
+                 L 115.5 280
+                 L 115.5 278.5
+                 L 120 275
+                 L 118.5 245
+                 L 121 212
+                 L 119.5 181
+                 L 118 205
+                 C 117.5 210 116 213 113.5 213
+                 C 111 213 108.5 210 109 206
+                 L 111.5 174
+                 C 113 167 119 164.5 126.5 163
+                 L 127.5 159
+                 C 125 157.5 122.5 154 122.5 149.5
+                 C 122.5 144 126 140 131 140 Z"/>
+        <text x="131" y="302" class="b-svg-label">Essere umano</text>
+        <text x="131" y="317" class="b-svg-sublabel">Riferimento · 1,75 m</text>
+      </g>
+
+      {% if dim.preset == "sheepsquatch" %}
+      {# 2) Sheepsquatch quadrupede: altezza al garrese 1,0–1,3 m (y=200..176) #}
+      <g class="b-sil-creature">
+        {# Fascia intervallo garrese 1,0–1,3 m (y=176..200) #}
+        <rect x="234" y="176" width="212" height="24" fill="url(#b-range-hatch)" class="b-range-band"/>
+        <line x1="234" y1="176" x2="446" y2="176" class="b-ref-line-creature"/>
+        <line x1="234" y1="200" x2="446" y2="200" class="b-ref-line-creature-soft"/>
+        <text x="355" y="152" class="b-svg-callout">Garrese 1,0–1,3 m</text>
+
+        {# Sagoma quadrupede: spalle possenti a y~176 (1,3m), testa canina con corna corte ricurve,
+           mantello lanoso voluminoso sul dorso e petto, arti anteriori robusti, coda lunga sottile #}
+        <path d="M 271 177
+                 C 265 169 266 161 271 157
+                 C 268 163 269 169 275 174
+                 C 278 167 281 162 286 159
+                 C 282 165 282 170 284 175
+                 C 295 174 307 175 322 176
+                 C 336 177 352 182 368 184
+                 C 383 186 396 187 407 194
+                 C 416 196 426 202 436 214
+                 C 444 224 452 230 462 233
+                 C 464 234 464 237 461 237
+                 C 449 236 439 229 431 219
+                 C 424 211 417 205 411 203
+                 C 415 215 415 230 412 246
+                 L 417 273
+                 L 421 277
+                 L 421 280
+                 L 402 280
+                 L 401 275
+                 L 397 248
+                 L 392 273
+                 L 395 277
+                 L 395 280
+                 L 378 280
+                 L 378 275
+                 L 382 242
+                 C 365 245 344 244 323 240
+                 L 317 273
+                 L 320 277
+                 L 320 280
+                 L 302 280
+                 L 302 274
+                 L 303 243
+                 L 292 273
+                 L 294 277
+                 L 294 280
+                 L 275 280
+                 L 275 276
+                 L 280 271
+                 L 283 236
+                 C 276 230 271 221 269 211
+                 L 253 207
+                 C 246 205 243 201 244 197
+                 L 257 193
+                 L 246 191
+                 C 245 187 249 183 257 181
+                 Z"/>
+        <text x="348" y="302" class="b-svg-label">Postura quadrupede</text>
+        <text x="348" y="317" class="b-svg-sublabel">Locomozione prevalente · 1,0–1,3 m</text>
+      </g>
+
+      {# 3) Sheepsquatch in postura eretta: 2,0–2,5 m (y=120..80), >2,5 m possibili #}
+      <g class="b-sil-creature">
+        {# Fascia intervallo eretto 2,0–2,5 m (y=80..120) #}
+        <rect x="526" y="80" width="166" height="40" fill="url(#b-range-hatch)" class="b-range-band"/>
+        <line x1="526" y1="80"  x2="692" y2="80"  class="b-ref-line-creature"/>
+        <line x1="526" y1="120" x2="692" y2="120" class="b-ref-line-creature-soft"/>
+        <line x1="526" y1="68"  x2="692" y2="68"  class="b-ref-line-over"/>
+        <text x="609" y="54" class="b-svg-callout">2,0–2,5 m (oltre 2,5 m possibili)</text>
+
+        {# Sagoma eretta: testa all'apice y=80 (2,5m), corna corte, spalle scapolari ampie e possenti,
+           torace massiccio, arti anteriori robusti artigliati, arti posteriori leggermente flessi,
+           coda lunga di stabilizzazione #}
+        <path d="M 594 82
+                 C 588 73 590 66 595 63
+                 C 593 69 595 75 600 80
+                 C 604 79 611 79 615 80
+                 C 620 75 622 69 620 63
+                 C 625 66 627 73 621 82
+                 C 627 85 631 92 630 98
+                 C 628 103 624 106 621 108
+                 C 636 112 652 120 658 136
+                 C 665 154 667 177 665 198
+                 C 665 204 661 210 656 211
+                 C 651 211 648 206 647 199
+                 L 645 168
+                 L 640 151
+                 C 642 174 641 196 636 214
+                 C 648 218 662 227 675 239
+                 C 684 247 692 251 701 253
+                 C 703 254 703 257 699 257
+                 C 688 257 678 251 668 243
+                 C 656 234 644 226 634 225
+                 L 636 250
+                 L 635 273
+                 L 642 277
+                 L 642 280
+                 L 619 280
+                 L 618 274
+                 L 617 248
+                 L 608 228
+                 L 599 248
+                 L 597 274
+                 L 596 280
+                 L 573 280
+                 L 573 277
+                 L 580 273
+                 L 579 250
+                 L 582 218
+                 C 576 200 574 176 576 151
+                 L 571 168
+                 L 568 199
+                 C 567 206 564 211 559 211
+                 C 554 210 550 204 550 198
+                 C 548 177 550 154 557 136
+                 C 563 120 579 112 594 108
+                 C 589 105 585 101 584 96
+                 C 584 90 588 85 594 82 Z"/>
+        <text x="609" y="302" class="b-svg-label">Postura eretta</text>
+        <text x="609" y="317" class="b-svg-sublabel">Esplorazione e intimidazione · 2,0–2,5 m</text>
+      </g>
+      {% elif dim.altezzaMax %}
+      {# Fallback generico riutilizzabile per future creature senza sagoma custom: colonna proporzionata alla scala #}
+      {% set pxMax = (dim.altezzaMax / (dim.scalaMax or 3.0)) * 240 %}
+      {% set yTop = 280 - pxMax %}
+      <g class="b-sil-creature">
+        <rect x="340" y="{{ yTop }}" width="120" height="{{ pxMax }}" rx="3" fill="url(#b-range-hatch)" class="b-range-band"/>
+        <line x1="320" y1="{{ yTop }}" x2="480" y2="{{ yTop }}" class="b-ref-line-creature"/>
+        <text x="400" y="{{ yTop - 8 }}" class="b-svg-callout">{{ dim.altezzaEtichetta or (dim.altezzaMax ~ " m") }}</text>
+        <text x="400" y="302" class="b-svg-label">{{ nome }}</text>
+        <text x="400" y="317" class="b-svg-sublabel">Altezza stimata</text>
+      </g>
+      {% endif %}
+    </svg>
+    {% endif %}
+  </div>
+
+  {% if dim.metriche and dim.metriche.length %}
+  <dl class="b-scale-metrics">
+    {% for m in dim.metriche %}
+    <div class="b-scale-metric">
+      <dt>{{ m.label }}</dt>
+      <dd>{{ m.valore }}</dd>
+    </div>
+    {% endfor %}
+  </dl>
+  {% endif %}
+  {% if dim.piede %}<p class="b-block-footnote">{{ dim.piede }}</p>{% endif %}
+</figure>
+{% endif %}

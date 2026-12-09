@@ -1,0 +1,36 @@
+{% set ana = (visualizzazioni and visualizzazioni[moduloChiave]) if moduloChiave else (visualizzazioni and visualizzazioni.anatomia) %}
+{% if ana and ana.voci and ana.voci.length %}
+<figure class="b-figure b-media-box" aria-label="{{ ana.titolo or 'Riferimenti anatomici' }}">
+  <figcaption class="b-figure-head">
+    <span class="b-figure-kicker"><i class="{{ ana.icona or 'fa-solid fa-bone' }}" aria-hidden="true"></i> {{ ana.kicker or "Analogie morfologiche" }}</span>
+    <span class="b-figure-title">{{ ana.titolo or "Riferimenti anatomici" }}</span>
+    {% if ana.nota %}<span class="b-figure-note">{{ ana.nota }}</span>{% endif %}
+  </figcaption>
+
+  <div class="b-ref-grid{% if ana.colonne == 3 %} is-cols-3{% endif %}">
+    {% for item in ana.voci %}
+    <article class="b-ref-card">
+      <div class="b-ref-media">
+        {% if item.immagine %}
+        <img src="{{ item.immagine }}" alt="{{ item.alt or item.specie }}"{% if item.immaginePosizione %} style="object-position: {{ item.immaginePosizione }};"{% endif %} loading="lazy" decoding="async">
+        {% else %}
+        <div class="b-media-placeholder" aria-hidden="true">
+          <span class="b-media-placeholder-icon"><i class="{{ item.icona or ana.icona or 'fa-solid fa-image' }}"></i></span>
+        </div>
+        {% endif %}
+        <span class="b-ref-tag">{{ item.tag or ana.tag or "Analogia" }}</span>
+      </div>
+      <div class="b-ref-body">
+        <div class="b-ref-head">
+          <h4>{{ item.specie }}</h4>
+          {% if item.nomeLatino %}<span class="b-ref-latin">{{ item.nomeLatino }}</span>{% endif %}
+        </div>
+        {% if item.analogia %}<p class="b-ref-focus">{{ item.analogia }}</p>{% endif %}
+        {% if item.didascalia %}<p class="b-ref-caption">{{ item.didascalia }}</p>{% endif %}
+        {% if item.credito %}<span class="b-media-credit">{{ item.credito }}</span>{% endif %}
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</figure>
+{% endif %}

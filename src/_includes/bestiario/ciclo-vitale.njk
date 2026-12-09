@@ -1,0 +1,26 @@
+{% set cv = (visualizzazioni and visualizzazioni[moduloChiave]) if moduloChiave else (visualizzazioni and visualizzazioni.cicloVitale) %}
+{% if cv and cv.fasi and cv.fasi.length %}
+<figure class="b-figure b-lifecycle-box" aria-label="{{ cv.titolo or 'Ciclo vitale' }}">
+  <figcaption class="b-figure-head">
+    <span class="b-figure-kicker"><i class="{{ cv.icona or 'fa-solid fa-hourglass-half' }}" aria-hidden="true"></i> {{ cv.kicker or "Sviluppo biologico" }}</span>
+    <span class="b-figure-title">{{ cv.titolo or "Ciclo vitale" }}</span>
+    {% if cv.nota %}<span class="b-figure-note">{{ cv.nota }}</span>{% endif %}
+  </figcaption>
+
+  <ol class="b-lifecycle-track{% if cv.fasi.length == 3 %} is-cols-3{% elif cv.fasi.length == 4 %} is-cols-4{% elif cv.fasi.length == 6 %} is-cols-6{% endif %}">
+    {% for step in cv.fasi %}
+    <li class="b-lifecycle-stage">
+      <div class="b-lifecycle-node" aria-hidden="true">
+        <span>{{ step.numero or ("0" ~ loop.index) }}</span>
+      </div>
+      <div class="b-lifecycle-content">
+        <span class="b-lifecycle-phase">{{ step.fase }}</span>
+        {% if step.durata %}<strong class="b-lifecycle-duration">{{ step.durata }}</strong>{% endif %}
+        {% if step.dettaglio %}<p class="b-lifecycle-detail">{{ step.dettaglio }}</p>{% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ol>
+  {% if cv.piede %}<p class="b-block-footnote">{{ cv.piede }}</p>{% endif %}
+</figure>
+{% endif %}

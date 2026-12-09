@@ -1,0 +1,10 @@
+{% if poteri and poteri.length %}
+<div class="b-powers-list">
+  {% for potere in poteri %}
+  <article class="b-power-item">
+    <h3 class="b-power-name">{{ potere.nome }}</h3>
+    <p>{{ potere.descrizione | skillRefs | safe }}</p>
+  </article>
+  {% endfor %}
+</div>
+{% endif %}

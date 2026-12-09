@@ -1,0 +1,25 @@
+{% if profiloPericolosita %}
+<div class="b-threat-profile" aria-label="Profilo di pericolosità">
+  <div class="b-subblock-head">
+    <h3>Profilo di pericolosità</h3>
+    <span class="b-scale-hint">Scala 1–5</span>
+  </div>
+  <div class="b-meter-list">
+    {% for dim in bestiarioMeta.profiloDimensioni %}
+      {% set val = profiloPericolosita[dim.chiave] %}
+      {% if val is defined and val !== null %}
+      <div class="b-meter-row">
+        <span class="b-meter-label">{{ dim.label }}</span>
+        <div class="b-segments" role="meter" aria-label="{{ dim.label }}: {{ val }} su 5" aria-valuemin="1" aria-valuemax="5" aria-valuenow="{{ val }}">
+          {% for step in [1, 2, 3, 4, 5] %}
+          <span class="b-seg{% if step <= val %} is-filled{% endif %}" aria-hidden="true"></span>
+          {% endfor %}
+        </div>
+        <span class="b-meter-value">{{ val }}<span class="b-meter-max">/5</span></span>
+      </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+  {% if profiloNota %}<p class="b-block-footnote">{{ profiloNota }}</p>{% endif %}
+</div>
+{% endif %}

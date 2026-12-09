@@ -1,17 +1,195 @@
 ---
 layout: base.njk
 title: "Bestiario"
+description: "Enciclopedia naturalistica, folklorica e antropologica delle specie sovrannaturali non giocabili di Salvation."
 styles: ["/css/bestiario.css"]
+scripts: ["/js/bestiario-catalogo.js"]
 permalink: "/bestiario/index.html"
 ---
 
-<div class="page-hero">
-  <p class="eyebrow section-eyebrow">Archivio delle creature</p>
+{% set publishedCount = collections.bestiario.length %}
+
+{# Raccoglie i valori univoci di Natura costitutiva e Risonanza dalle schede pubblicate #}
+{% set natureList = [] %}
+{% set risonanzeList = [] %}
+{% for c in collections.bestiario %}
+  {% set nat = c.data.classificazione and c.data.classificazione.naturaCostitutiva %}
+  {% if nat and (nat not in natureList) %}
+    {% set natureList = (natureList.push(nat), natureList) %}
+  {% endif %}
+  {% set ris = c.data.classificazione and c.data.classificazione.risonanza %}
+  {% if ris and (ris not in risonanzeList) %}
+    {% set risonanzeList = (risonanzeList.push(ris), risonanzeList) %}
+  {% endif %}
+{% endfor %}
+
+<div class="page-hero b-page-hero">
+  <p class="eyebrow section-eyebrow">Enciclopedia delle specie non giocabili</p>
   <h1>Bestiario</h1>
-  <p>L'archivio delle creature conosciute, classificate per tipo e livello di pericolosità.</p>
+  <p>Archivio naturalistico, folklorico e antropologico delle specie sovrannaturali non giocabili censite nell'ambientazione di Salvation. Ogni scheda raccoglie attestazioni storiche, morfologia, ecologia e riscontri meccanici essenziali.</p>
 </div>
 
-<div class="revisione-banner">
-  <i class="fa-solid fa-scroll"></i>
-  <span>In revisione</span>
+<div class="b-catalog">
+  {# RICERCA E FILTRI #}
+  <section class="b-controls" aria-label="Ricerca e filtri del bestiario">
+    <div class="b-search-row">
+      <div class="b-search-field">
+        <label class="search-label" for="bestiarioSearch">Ricerca nel bestiario</label>
+        <div class="b-search-input-wrap">
+          <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+          <input id="bestiarioSearch" class="search-input b-search-input" type="search" placeholder="Cerca per nome, denominazione alternativa o parola chiave…" autocomplete="off">
+        </div>
+      </div>
+
+      <div class="b-select-pair">
+        <div class="b-select-field">
+          <label class="search-label" for="filterNatura">Natura costitutiva</label>
+          <select id="filterNatura" class="b-select" data-filter-select="natura">
+            <option value="all">Tutte</option>
+            {% for nat in natureList | sort %}
+            <option value="{{ nat | lower }}">{{ nat }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="b-select-field">
+          <label class="search-label" for="filterRisonanza">Risonanza</label>
+          <select id="filterRisonanza" class="b-select" data-filter-select="risonanza">
+            <option value="all">Tutte</option>
+            {% for ris in risonanzeList | sort %}
+            <option value="{{ ris | lower }}">{{ ris }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="b-filter-group">
+      <span class="b-filter-group-label">Tipologia</span>
+      <div class="filters" role="group" aria-label="Filtra per tipologia tradizionale">
+        <button type="button" class="filter-btn active" data-filter-type="all" aria-pressed="true">
+          Tutte <span class="count">{{ publishedCount }}</span>
+        </button>
+        {% for tip in bestiarioMeta.tipologie %}
+          {% set tipCount = 0 %}
+          {% for c in collections.bestiario %}
+            {% set cTipo = (c.data.tipoSlug or c.data.tipo or (c.data.classificazione and c.data.classificazione.tipologia) or "") | lower %}
+            {% if cTipo == tip.slug or cTipo == (tip.label | lower) %}
+              {% set tipCount = tipCount + 1 %}
+            {% endif %}
+          {% endfor %}
+          <button type="button" class="filter-btn{% if tipCount == 0 %} is-empty-cat{% endif %}" data-filter-type="{{ tip.slug }}" aria-pressed="false">
+            <i class="{{ tip.icona }}" aria-hidden="true"></i>
+            {{ tip.label }}
+            <span class="count">{{ tipCount }}</span>
+          </button>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="b-filter-group">
+      <span class="b-filter-group-label">Pericolosità</span>
+      <div class="filters filters-danger" role="group" aria-label="Filtra per pericolosità">
+        <button type="button" class="filter-btn active" data-filter-danger="all" aria-pressed="true">Tutte</button>
+        {% for dKey in bestiarioMeta.pericoloOrdine %}
+          {% set dInfo = bestiarioMeta.pericolo[dKey] %}
+          {% set dCount = 0 %}
+          {% for c in collections.bestiario %}
+            {% set cDanger = (c.data.pericolosita or (c.data.classificazione and c.data.classificazione.pericolosita) or "") | lower %}
+            {% if cDanger == dKey %}
+              {% set dCount = dCount + 1 %}
+            {% endif %}
+          {% endfor %}
+          <button type="button" class="filter-btn danger-{{ dKey }}{% if dCount == 0 %} is-empty-cat{% endif %}" data-filter-danger="{{ dKey }}" data-danger="{{ dKey }}" aria-pressed="false">
+            <i class="{{ dInfo.icona }}" aria-hidden="true"></i>
+            {{ dInfo.label }}
+            <span class="count">{{ dCount }}</span>
+          </button>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="counter-row b-counter-row" id="bestiarioCounterRow" hidden>
+      <p class="results-counter" id="bestiarioCounter" role="status" aria-live="polite"></p>
+      <button type="button" class="b-reset-btn" id="bestiarioReset">
+        <i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Azzera filtri
+      </button>
+    </div>
+  </section>
+
+  {# SCHEDE PUBBLICATE #}
+  <section class="b-catalog-section" aria-label="Schede pubblicate">
+    <div class="b-catalog-head">
+      <div>
+        <p class="eyebrow">Schede consultabili</p>
+        <h2>Specie documentate</h2>
+      </div>
+      <p class="b-catalog-meta">{{ publishedCount }} {% if publishedCount == 1 %}scheda{% else %}schede{% endif %} in archivio</p>
+    </div>
+
+    <div class="b-cards-grid" id="bestiarioGrid">
+      {% for item in collections.bestiario %}
+        {% set c = item.data %}
+        {% set danger = (c.pericolosita or (c.classificazione and c.classificazione.pericolosita) or "media") | lower %}
+        {% set tipoLabel = (c.classificazione and c.classificazione.tipologia) or c.tipo or "Non classificata" %}
+        {% set tipoSlug = c.tipoSlug or (tipoLabel | lower) %}
+        {% set tipoIcona = bestiarioMeta.icone[tipoLabel | lower] or bestiarioMeta.iconaDefault %}
+        {% set pericoloInfo = bestiarioMeta.pericolo[danger] or { label: danger, icona: "fa-solid fa-circle-question" } %}
+        {% set natura = (c.classificazione and c.classificazione.naturaCostitutiva) or "" %}
+        {% set risonanza = (c.classificazione and c.classificazione.risonanza) or "" %}
+        {% set imgSrc = (c.immagine.srcCard or c.immagine.src) if (c.immagine and (c.immagine.srcCard or c.immagine.src)) else "" %}
+        {% set imgAlt = c.immagine.alt if (c.immagine and c.immagine.alt) else ("Raffigurazione naturalistica: " ~ c.nome) %}
+        {% set searchHaystack = [c.nome, (c.denominazioni | join(" ") if c.denominazioni else ""), tipoLabel, natura, risonanza, pericoloInfo.label, (c.estratto or ""), (c.arealeBreve or "")] | join(" ") %}
+
+        <a class="b-card" href="{{ item.url }}"
+           data-creature-card
+           data-name="{{ c.nome | lower }}"
+           data-type="{{ tipoSlug }}"
+           data-natura="{{ natura | lower }}"
+           data-risonanza="{{ risonanza | lower }}"
+           data-danger="{{ danger }}"
+           data-search="{{ searchHaystack | lower }}">
+          <div class="b-card-media{% if not imgSrc %} is-placeholder{% endif %}">
+            {% if imgSrc %}
+            {% set cardPos = (c.immagine.posizioneCard if c.immagine.srcCard else (c.immagine.posizioneCard or c.immagine.posizione)) if c.immagine else "" %}
+            <img src="{{ imgSrc }}" alt="{{ imgAlt }}" loading="lazy" decoding="async"{% if cardPos %} style="object-position: {{ cardPos }}"{% endif %}>
+            {% else %}
+            <div class="b-card-placeholder" aria-hidden="true">
+              <span class="b-card-plate-icon"><i class="{{ tipoIcona }}"></i></span>
+            </div>
+            {% endif %}
+            <span class="b-card-danger danger-{{ danger }}">
+              <i class="{{ pericoloInfo.icona }}" aria-hidden="true"></i>
+              {{ c.pericolositaBreve or pericoloInfo.label }}
+            </span>
+          </div>
+
+          <div class="b-card-body">
+            <div class="b-card-kicker">
+              <span class="b-card-type"><i class="{{ tipoIcona }}" aria-hidden="true"></i> {{ tipoLabel }}</span>
+              {% if risonanza %}
+              <span class="b-card-res">{{ risonanza }}</span>
+              {% endif %}
+            </div>
+            <h3 class="b-card-title">{{ c.nome }}</h3>
+            {% if c.denominazioni and c.denominazioni.length %}
+            <p class="b-card-aka">{{ c.denominazioni | join(", ") }}</p>
+            {% endif %}
+            {% if c.estratto %}
+            <p class="b-card-excerpt">{{ c.estratto }}</p>
+            {% endif %}
+            <div class="catalog-card-action b-card-action">
+              Apri la scheda completa <span aria-hidden="true">↗</span>
+            </div>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+
+    <div class="b-no-results" id="bestiarioNoResults" hidden>
+      <i class="fa-solid fa-compass" aria-hidden="true"></i>
+      <p>Nessuna scheda pubblicata corrisponde ai filtri selezionati.</p>
+      <button type="button" class="b-reset-btn" id="bestiarioEmptyReset">Mostra tutte le schede</button>
+    </div>
+  </section>
 </div>

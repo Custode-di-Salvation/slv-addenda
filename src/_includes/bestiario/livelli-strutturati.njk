@@ -1,0 +1,47 @@
+{% set lv = (visualizzazioni and visualizzazioni[moduloChiave]) if moduloChiave else (visualizzazioni and visualizzazioni.livelli) %}
+{% if lv and lv.voci and lv.voci.length %}
+<figure class="b-figure b-levels-box" aria-label="{{ lv.titolo or 'Livelli strutturali' }}">
+  <figcaption class="b-figure-head">
+    <span class="b-figure-kicker"><i class="{{ lv.icona or 'fa-solid fa-layer-group' }}" aria-hidden="true"></i> {{ lv.kicker or "Struttura a livelli" }}</span>
+    <span class="b-figure-title">{{ lv.titolo }}</span>
+    {% if lv.nota %}<span class="b-figure-note">{{ lv.nota }}</span>{% endif %}
+  </figcaption>
+
+  {% if lv.stile == "gerarchia" %}
+  <ol class="b-hierarchy-stack">
+    {% for item in lv.voci %}
+    <li class="b-hierarchy-tier{% if item.accento %} is-accent{% endif %}{% if item.attenuato %} is-muted{% endif %}">
+      <div class="b-hierarchy-card">
+        <div class="b-hierarchy-head">
+          <span class="b-hierarchy-rank">{{ item.grado or ("0" ~ loop.index) }}</span>
+          <strong class="b-hierarchy-title">{{ item.titolo }}</strong>
+          {% if item.etichetta %}<span class="b-hierarchy-tag{% if item.accento %} is-accent{% endif %}{% if item.attenuato %} is-muted{% endif %}">{{ item.etichetta }}</span>{% endif %}
+        </div>
+        {% if item.dettaglio %}<p class="b-hierarchy-desc">{{ item.dettaglio }}</p>{% endif %}
+      </div>
+      {% if not loop.last %}<div class="b-hierarchy-arrow" aria-hidden="true"><i class="fa-solid fa-arrow-down"></i></div>{% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+  {% else %}
+  <ul class="b-levels-list">
+    {% for item in lv.voci %}
+    <li class="b-level-row{% if item.accento %} is-accent{% endif %}">
+      <div class="b-level-icon" aria-hidden="true">
+        <i class="{{ item.icona or 'fa-solid fa-circle-dot' }}"></i>
+      </div>
+      <div class="b-level-body">
+        <div class="b-level-head">
+          <strong class="b-level-title">{{ item.titolo }}</strong>
+          {% if item.etichetta %}<span class="b-level-tag">{{ item.etichetta }}</span>{% endif %}
+        </div>
+        {% if item.dettaglio %}<p class="b-level-desc">{{ item.dettaglio }}</p>{% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  {% if lv.piede %}<p class="b-block-footnote">{{ lv.piede }}</p>{% endif %}
+</figure>
+{% endif %}

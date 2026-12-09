@@ -1,0 +1,22 @@
+{% if visualizzazioni and visualizzazioni.timeline and visualizzazioni.timeline.eventi and visualizzazioni.timeline.eventi.length %}
+{% set tl = visualizzazioni.timeline %}
+<figure class="b-figure b-timeline-box" aria-label="{{ tl.titolo or 'Cronologia delle attestazioni storiche' }}">
+  <figcaption class="b-figure-head">
+    <span class="b-figure-kicker"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> Attestazioni storiche</span>
+    <span class="b-figure-title">{{ tl.titolo or "Cronologia folklorica" }}</span>
+    {% if tl.nota %}<span class="b-figure-note">{{ tl.nota }}</span>{% endif %}
+  </figcaption>
+  <ol class="b-timeline">
+    {% for ev in tl.eventi %}
+    <li class="b-timeline-item">
+      <div class="b-timeline-marker" aria-hidden="true"></div>
+      <div class="b-timeline-date">{{ ev.data }}</div>
+      <div class="b-timeline-body">
+        <strong class="b-timeline-heading">{{ ev.titolo }}</strong>
+        <p>{{ ev.descrizione }}</p>
+      </div>
+    </li>
+    {% endfor %}
+  </ol>
+</figure>
+{% endif %}

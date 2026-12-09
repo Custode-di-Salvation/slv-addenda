@@ -1,0 +1,77 @@
+{% set hyp = (visualizzazioni and visualizzazioni[moduloChiave]) if moduloChiave else (visualizzazioni and visualizzazioni.ipnogramma) %}
+{% if hyp %}
+<figure class="b-figure b-hypno-box" aria-label="{{ hyp.titolo or 'Ipnogramma illustrativo del sonno' }}">
+  <figcaption class="b-figure-head">
+    <span class="b-figure-kicker"><i class="fa-solid fa-wave-square" aria-hidden="true"></i> {{ hyp.kicker or "Architettura del sonno" }}</span>
+    <span class="b-figure-title">{{ hyp.titolo or "Ipnogramma illustrativo" }}</span>
+    {% if hyp.nota %}<span class="b-figure-note">{{ hyp.nota }}</span>{% endif %}
+  </figcaption>
+
+  <div class="b-hypno-stage">
+    <svg class="b-hypno-svg" viewBox="0 0 760 250" role="img" aria-label="Ipnogramma schematico su asse temporale 0–8 ore con livelli Veglia, REM, N1, N2 e N3, che mostra cicli di sonno profondo prevalenti nella prima parte della notte e fasi REM più estese nella seconda parte.">
+      {# Griglia livelli (Veglia=42, REM=80, N1=118, N2=156, N3=194) #}
+      <g class="b-hypno-grid">
+        <line x1="72" y1="42"  x2="728" y2="42"  class="b-grid-minor"/>
+        <line x1="72" y1="80"  x2="728" y2="80"  class="b-grid-minor"/>
+        <line x1="72" y1="118" x2="728" y2="118" class="b-grid-minor"/>
+        <line x1="72" y1="156" x2="728" y2="156" class="b-grid-minor"/>
+        <line x1="72" y1="194" x2="728" y2="194" class="b-grid-minor"/>
+        <line x1="72" y1="212" x2="728" y2="212" class="b-grid-base"/>
+        <line x1="72" y1="28"  x2="72"  y2="212" class="b-grid-axis"/>
+
+        {# Tacche ore 0..8 (82px per ora: x = 72 + h*82) #}
+        <line x1="154" y1="212" x2="154" y2="217" class="b-grid-axis"/>
+        <line x1="236" y1="212" x2="236" y2="217" class="b-grid-axis"/>
+        <line x1="318" y1="212" x2="318" y2="217" class="b-grid-axis"/>
+        <line x1="400" y1="212" x2="400" y2="217" class="b-grid-axis"/>
+        <line x1="482" y1="212" x2="482" y2="217" class="b-grid-axis"/>
+        <line x1="564" y1="212" x2="564" y2="217" class="b-grid-axis"/>
+        <line x1="646" y1="212" x2="646" y2="217" class="b-grid-axis"/>
+        <line x1="728" y1="212" x2="728" y2="217" class="b-grid-axis"/>
+
+        <text x="62" y="46"  class="b-svg-tick">Veglia</text>
+        <text x="62" y="84"  class="b-svg-tick b-hypno-rem-tick">REM</text>
+        <text x="62" y="122" class="b-svg-tick">N1</text>
+        <text x="62" y="160" class="b-svg-tick">N2</text>
+        <text x="62" y="198" class="b-svg-tick">N3</text>
+
+        <text x="72"  y="233" class="b-svg-sublabel">0 h</text>
+        <text x="154" y="233" class="b-svg-sublabel">1 h</text>
+        <text x="236" y="233" class="b-svg-sublabel">2 h</text>
+        <text x="318" y="233" class="b-svg-sublabel">3 h</text>
+        <text x="400" y="233" class="b-svg-sublabel">4 h</text>
+        <text x="482" y="233" class="b-svg-sublabel">5 h</text>
+        <text x="564" y="233" class="b-svg-sublabel">6 h</text>
+        <text x="646" y="233" class="b-svg-sublabel">7 h</text>
+        <text x="728" y="233" class="b-svg-sublabel">8 h</text>
+      </g>
+
+      {# Fasce REM (evidenziate solo a scopo didattico) #}
+      <g class="b-hypno-rem-bands">
+        <rect x="176" y="72" width="16" height="16" rx="2"/>
+        <rect x="304" y="72" width="28" height="16" rx="2"/>
+        <rect x="434" y="72" width="38" height="16" rx="2"/>
+        <rect x="556" y="72" width="44" height="16" rx="2"/>
+        <rect x="668" y="72" width="46" height="16" rx="2"/>
+      </g>
+
+      {# Tracciato a gradini dell'ipnogramma #}
+      <path class="b-hypno-line" d="M 72 42 L 86 42 L 86 118 L 100 118 L 100 156 L 118 156 L 118 194 L 160 194 L 160 156 L 176 156 L 176 80 L 192 80 L 192 156 L 222 156 L 222 194 L 274 194 L 274 156 L 304 156 L 304 80 L 332 80 L 332 118 L 346 118 L 346 156 L 372 156 L 372 194 L 398 194 L 398 156 L 434 156 L 434 80 L 472 80 L 472 42 L 480 42 L 480 118 L 496 118 L 496 156 L 556 156 L 556 80 L 600 80 L 600 118 L 614 118 L 614 156 L 668 156 L 668 80 L 714 80 L 714 42 L 728 42"/>
+
+      {# Segmenti REM in evidenza #}
+      <g class="b-hypno-rem-strokes">
+        <line x1="176" y1="80" x2="192" y2="80"/>
+        <line x1="304" y1="80" x2="332" y2="80"/>
+        <line x1="434" y1="80" x2="472" y2="80"/>
+        <line x1="556" y1="80" x2="600" y2="80"/>
+        <line x1="668" y1="80" x2="714" y2="80"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="b-hypno-legend">
+    <span class="b-hypno-leg-item"><i class="b-dot is-rem" aria-hidden="true"></i> Fasi REM (evidenziate a scopo didattico)</span>
+    <span class="b-hypno-leg-item"><i class="b-dot is-nrem" aria-hidden="true"></i> Cicli NREM (N1–N3; attività onirica possibile anche in NREM)</span>
+  </div>
+</figure>
+{% endif %}

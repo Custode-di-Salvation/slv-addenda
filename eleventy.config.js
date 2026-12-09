@@ -1,3 +1,4 @@
+const nunjucks = require("nunjucks");
 const rituaria = require("./src/_data/rituaria.json");
 const ritualiFlat = require("./src/_data/ritualiFlat.js");
 const sigilli = require("./src/_data/sigilli.json");
@@ -82,6 +83,32 @@ module.exports = function (eleventyConfig) {
     return collectionApi.getFilteredByTag("bestiario").sort((a, b) =>
       (a.data.nome || "").localeCompare(b.data.nome || "", "it", { sensitivity: "base" })
     );
+  });
+
+  // Evidenzia a build-time i riferimenti [Tratto]/[Abilità] nelle schede
+  // del Bestiario (coerente con /js/skill-ref.js, resiliente al live-reload).
+  eleventyConfig.addFilter("skillRefs", (text) =>
+    String(text || "").replace(
+      /\[([A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ' ]*)\]/g,
+      '<span class="skill-ref">[$1]</span>'
+    )
+  );
+
+  // Shortcode per i moduli visivi del Bestiario inclusi dentro il Markdown:
+  // compatta gli a-capo tra tag così markdown-it non spezza SVG o CSS grid.
+  const bestiarioEnv = new nunjucks.Environment(
+    new nunjucks.FileSystemLoader("src/_includes", { noCache: true }),
+    { autoescape: false }
+  );
+  eleventyConfig.addNunjucksShortcode("bestiarioModulo", function (nome, chiave) {
+    const ctx = Object.assign({}, this.ctx || {}, { moduloChiave: chiave || "" });
+    const rendered = bestiarioEnv.render(`bestiario/${nome}.njk`, ctx);
+    const compact = rendered
+      .replace(/<!--[\s\S]*?-->/g, "")
+      .replace(/>\s+</g, "><")
+      .replace(/\r?\n\s*/g, " ")
+      .trim();
+    return compact ? `\n\n${compact}\n\n` : "";
   });
 
   // Helper per le pagine delle Specie: precedente/successiva nell'ordine di specie.json.

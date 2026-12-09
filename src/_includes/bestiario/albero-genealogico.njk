@@ -1,0 +1,116 @@
+{% set ag = (visualizzazioni and visualizzazioni[moduloChiave]) if moduloChiave else (visualizzazioni and visualizzazioni.alberoGenealogico) %}
+{% if ag %}
+<figure class="b-figure b-genealogy-box" aria-label="{{ ag.titolo or 'Schema dell\'ancoraggio genealogico' }}">
+  <figcaption class="b-figure-head">
+    <span class="b-figure-kicker"><i class="{{ ag.icona or 'fa-solid fa-diagram-project' }}" aria-hidden="true"></i> {{ ag.kicker or "Struttura del vincolo" }}</span>
+    <span class="b-figure-title">{{ ag.titolo or "Ancoraggio genealogico e supporti secondari" }}</span>
+    {% if ag.nota %}<span class="b-figure-note">{{ ag.nota }}</span>{% endif %}
+  </figcaption>
+
+  <div class="b-genealogy-stage">
+    <svg class="b-genealogy-svg" viewBox="0 0 760 302" role="img" aria-label="Schema generico di ancoraggio genealogico: la Banshee è legata primariamente alla discendenza biologica su più generazioni (linee continue, con nitidezza variabile), mentre coniugi e familiari adottivi (linee tratteggiate) non estendono automaticamente il vincolo; gli ancoraggi secondari materiali sono subordinati al legame primario.">
+      {# Area sinistra: Albero genealogico generico #}
+      <rect x="12" y="10" width="496" height="252" rx="5" class="b-gen-zone"/>
+      <text x="26" y="30" class="b-gen-zone-label">LINEA GENEALOGICA DI RIFERIMENTO (ESEMPIO GENERICO)</text>
+
+      {# Connessioni genealogiche: biologiche (continue) vs acquisite/adottive (tratteggiate) #}
+      {# Nucleo originario -> Gen I (2 discendenti biologici) #}
+      <line x1="210" y1="78" x2="210" y2="100" class="b-gen-line-bio"/>
+      <line x1="126" y1="100" x2="294" y2="100" class="b-gen-line-bio"/>
+      <line x1="126" y1="100" x2="126" y2="120" class="b-gen-line-bio"/>
+      <line x1="294" y1="100" x2="294" y2="120" class="b-gen-line-bio"/>
+
+      {# Coniuge accanto al Discendente I-B (linea tratteggiata orizzontale) #}
+      <line x1="352" y1="138" x2="386" y2="138" class="b-gen-line-nonbio"/>
+
+      {# Discendente I-A -> Gen II-A (biologico) e Familiare adottivo (tratteggiato) #}
+      <line x1="126" y1="156" x2="126" y2="178" class="b-gen-line-bio"/>
+      <line x1="76"  y1="178" x2="176" y2="178" class="b-gen-line-bio"/>
+      <line x1="76"  y1="178" x2="76"  y2="198" class="b-gen-line-bio"/>
+      <line x1="176" y1="178" x2="176" y2="198" class="b-gen-line-nonbio"/>
+
+      {# Discendente I-B -> Gen II-B (biologico) #}
+      <line x1="294" y1="156" x2="294" y2="198" class="b-gen-line-bio"/>
+
+      {# Linee di ancoraggio dalla Banshee ai discendenti biologici (nitidezza variabile, senza attraversare coniuge o adottivo) #}
+      <path d="M 556 104 C 470 100 420 60 296 60" class="b-gen-anchor is-strong"/>
+      <path d="M 556 114 C 492 108 424 92 332 120" class="b-gen-anchor is-medium"/>
+      <path d="M 556 128 C 478 148 456 216 376 216" class="b-gen-anchor is-strong"/>
+      <path d="M 556 138 C 498 206 462 248 310 248 C 198 248 118 248 78 234" class="b-gen-anchor is-faint"/>
+
+      {# Nodi albero: Nucleo originario #}
+      <g class="b-gen-node">
+        <rect x="124" y="44" width="172" height="34" rx="4" class="b-gen-box is-origin"/>
+        <text x="210" y="65" text-anchor="middle" class="b-gen-text is-strong">Nucleo originario del lutto</text>
+      </g>
+
+      {# Gen I #}
+      <g class="b-gen-node">
+        <rect x="68" y="120" width="116" height="36" rx="4" class="b-gen-box is-bio"/>
+        <text x="126" y="136" text-anchor="middle" class="b-gen-text">Discendente I-A</text>
+        <text x="126" y="149" text-anchor="middle" class="b-gen-sub">Biologico</text>
+      </g>
+      <g class="b-gen-node">
+        <rect x="236" y="120" width="116" height="36" rx="4" class="b-gen-box is-bio"/>
+        <text x="294" y="136" text-anchor="middle" class="b-gen-text">Discendente I-B</text>
+        <text x="294" y="149" text-anchor="middle" class="b-gen-sub">Biologico</text>
+      </g>
+      <g class="b-gen-node">
+        <rect x="386" y="120" width="108" height="36" rx="4" class="b-gen-box is-nonbio"/>
+        <text x="440" y="136" text-anchor="middle" class="b-gen-text is-muted">Coniuge</text>
+        <text x="440" y="149" text-anchor="middle" class="b-gen-sub">Parente acquisito</text>
+      </g>
+
+      {# Gen II #}
+      <g class="b-gen-node">
+        <rect x="24" y="198" width="108" height="36" rx="4" class="b-gen-box is-bio is-dim"/>
+        <text x="78" y="214" text-anchor="middle" class="b-gen-text">Discendente II-A</text>
+        <text x="78" y="227" text-anchor="middle" class="b-gen-sub">Contatto debole</text>
+      </g>
+      <g class="b-gen-node">
+        <rect x="144" y="198" width="104" height="36" rx="4" class="b-gen-box is-nonbio"/>
+        <text x="196" y="214" text-anchor="middle" class="b-gen-text is-muted">Adottivo</text>
+        <text x="196" y="227" text-anchor="middle" class="b-gen-sub">Fuori vincolo</text>
+      </g>
+      <g class="b-gen-node">
+        <rect x="260" y="198" width="116" height="36" rx="4" class="b-gen-box is-bio"/>
+        <text x="318" y="214" text-anchor="middle" class="b-gen-text">Discendente II-B</text>
+        <text x="318" y="227" text-anchor="middle" class="b-gen-sub">Contatto nitido</text>
+      </g>
+
+      {# Area destra: Banshee + Ancoraggi secondari subordinati #}
+      <g class="b-gen-entity">
+        <rect x="556" y="84" width="190" height="68" rx="5" class="b-gen-box is-entity"/>
+        <text x="651" y="106" text-anchor="middle" class="b-gen-entity-kicker">ENTITÀ ANCORATA</text>
+        <text x="651" y="124" text-anchor="middle" class="b-gen-entity-title">BANSHEE</text>
+        <text x="651" y="140" text-anchor="middle" class="b-gen-sub">Risonanza: Fine · Ren autonomo</text>
+      </g>
+
+      {# Ramo subordinato verso ancoraggi secondari #}
+      <line x1="651" y1="152" x2="651" y2="188" class="b-gen-line-sec"/>
+      <polygon points="651,192 647,184 655,184" class="b-gen-arrow"/>
+
+      <g class="b-gen-secondary">
+        <rect x="556" y="194" width="190" height="68" rx="5" class="b-gen-box is-sec"/>
+        <text x="651" y="214" text-anchor="middle" class="b-gen-sec-kicker">SUBORDINATI · FACOLTATIVI</text>
+        <text x="651" y="232" text-anchor="middle" class="b-gen-text">Ancoraggi secondari</text>
+        <text x="651" y="248" text-anchor="middle" class="b-gen-sub">Abitazione · lettera · gioiello · pettine</text>
+      </g>
+
+      {# Legenda inferiore #}
+      <g class="b-gen-legend" transform="translate(14, 276)">
+        <line x1="0" y1="10" x2="22" y2="10" class="b-gen-line-bio"/>
+        <text x="29" y="14" class="b-gen-leg-text">Discendenza biologica (estende il vincolo)</text>
+
+        <line x1="244" y1="10" x2="266" y2="10" class="b-gen-line-nonbio"/>
+        <text x="273" y="14" class="b-gen-leg-text">Coniugi / adottivi (nessuna estensione automatica)</text>
+
+        <line x1="534" y1="10" x2="556" y2="10" class="b-gen-anchor is-strong"/>
+        <text x="563" y="14" class="b-gen-leg-text">Collegamento (nitidezza variabile)</text>
+      </g>
+    </svg>
+  </div>
+
+  {% if ag.piede %}<p class="b-block-footnote">{{ ag.piede }}</p>{% endif %}
+</figure>
+{% endif %}

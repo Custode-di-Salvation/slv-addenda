@@ -1,0 +1,31 @@
+{% set hab = (visualizzazioni and visualizzazioni[moduloChiave]) if moduloChiave else (visualizzazioni and visualizzazioni.habitat) %}
+{% if hab and hab.luoghi and hab.luoghi.length %}
+<figure class="b-figure b-media-box" aria-label="{{ hab.titolo or 'Habitat caratteristici' }}">
+  <figcaption class="b-figure-head">
+    <span class="b-figure-kicker"><i class="{{ hab.icona or 'fa-solid fa-mountain-sun' }}" aria-hidden="true"></i> {{ hab.kicker or "Ambienti dell'areale" }}</span>
+    <span class="b-figure-title">{{ hab.titolo or "Habitat" }}</span>
+    {% if hab.nota %}<span class="b-figure-note">{{ hab.nota }}</span>{% endif %}
+  </figcaption>
+
+  <div class="b-habitat-grid">
+    {% for place in hab.luoghi %}
+    <article class="b-habitat-card">
+      <div class="b-habitat-media">
+        {% if place.immagine %}
+        <img src="{{ place.immagine }}" alt="{{ place.alt or place.titolo }}" loading="lazy" decoding="async">
+        {% else %}
+        <div class="b-media-placeholder" aria-hidden="true">
+          <span class="b-media-placeholder-icon"><i class="{{ place.icona or hab.icona or 'fa-solid fa-mountain-sun' }}"></i></span>
+        </div>
+        {% endif %}
+      </div>
+      <div class="b-habitat-body">
+        <h4>{{ place.titolo }}</h4>
+        {% if place.didascalia %}<p class="b-habitat-caption">{{ place.didascalia }}</p>{% endif %}
+        {% if place.credito %}<span class="b-media-credit">{{ place.credito }}</span>{% endif %}
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</figure>
+{% endif %}
