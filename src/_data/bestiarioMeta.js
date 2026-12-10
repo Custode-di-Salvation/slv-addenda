@@ -105,5 +105,6 @@ module.exports = {
     { slug: "iyadak", nome: "Iya’dak" },
     { slug: "widowmaker", nome: "Widowmaker" },
     { slug: "rusalka", nome: "Rusałka" },
+    { slug: "mimik", nome: "Mimik" },
   ],
 };

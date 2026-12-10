@@ -13,7 +13,7 @@
         {% for res in resistenze %}
         <tr>
           <td>{{ res.nome }}</td>
-          <td>{{ res.effetto | skillRefs | safe }}</td>
+          <td>{{ (res.effetto or res.descrizione) | skillRefs | safe }}</td>
         </tr>
         {% endfor %}
       </tbody>

@@ -991,6 +991,37 @@ body.has-archive-layout .b-sheet .b-tax-row dd {
   scroll-margin-top: calc(var(--header-height) + 24px);
 }
 
+.b-prose>ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.b-prose>ul>li {
+  position: relative;
+  padding-left: 20px;
+  line-height: 1.75;
+  color: var(--text-soft);
+}
+
+.b-prose>ul>li::before {
+  content: '';
+  position: absolute;
+  top: .9em;
+  top: .5lh;
+  left: 2px;
+  width: .65em;
+  height: .65em;
+  font-size: inherit;
+  line-height: inherit;
+  background: var(--accent);
+  clip-path: polygon(50% 0, 65% 35%, 100% 50%, 65% 65%, 50% 100%, 35% 65%, 0 50%, 35% 35%);
+  transform: translateY(-50%);
+}
+
 .b-prose>table {
   width: 100%;
   table-layout: auto;
@@ -1173,6 +1204,12 @@ body.has-archive-layout .b-sheet .b-tax-row dd {
   align-items: baseline;
   justify-content: space-between;
   gap: 4px 10px;
+}
+
+.b-diag-branches.is-cols-3 .b-diag-node-head {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
 }
 
 .b-diag-node-head strong {
@@ -2435,7 +2472,7 @@ body.has-archive-layout .b-sheet .b-power-item p {
 
 body.has-archive-layout .b-sheet .b-res-table th:first-child,
 body.has-archive-layout .b-sheet .b-res-table td:first-child {
-  width: 225px;
+  width: 285px;
   text-align: left !important;
   hyphens: none !important;
 }
@@ -2801,7 +2838,7 @@ body.has-archive-layout .b-sheet .b-hierarchy-desc {
 
 .b-tool-media {
   height: 100%;
-  min-height: 180px;
+  min-height: 0;
   border-radius: 4px;
   overflow: hidden;
   border: 1px solid var(--border);
