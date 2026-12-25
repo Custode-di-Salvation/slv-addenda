@@ -218,6 +218,10 @@ main.main-content { max-width: 1400px; }
 .potere-nota-body p { margin-bottom: 10px; }
 .potere-nota-body p:last-child { margin-bottom: 0; }
 
+/* Nota in fondo alla scheda, visibile da tutte le tab */
+.specie-nota-finale { margin: 40px 0 0; }
+.specie-nota-finale-titolo { font-size: .95rem; margin: 0 0 6px; }
+
 /* ── Parola chiave meccanica (sl-kw) ── */
 .potere-kw {
   font-family: var(--font-mono);

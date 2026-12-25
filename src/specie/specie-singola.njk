@@ -175,6 +175,15 @@ eleventyComputed:
   </section>
   {% endif %}
 
+  {%- if sp.notaFinale %}
+  <aside class="potere-nota specie-nota-finale" aria-labelledby="nota-finale-titolo">
+    <div class="potere-nota-body">
+      <h2 id="nota-finale-titolo" class="specie-nota-finale-titolo">{{ sp.notaFinale.titolo }}</h2>
+      <p>{{ sp.notaFinale.testo | safe }}</p>
+    </div>
+  </aside>
+  {% endif %}
+
   {% endif %}
 
   <div class="specie-nav">
