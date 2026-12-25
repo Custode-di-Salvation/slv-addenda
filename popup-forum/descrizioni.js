@@ -3,6 +3,7 @@
    - nel quest code bastano i nomi di più parole; quelli di una parola, le abilità e i tratti vogliono le [quadre];
    - fuori dal quest code vogliono le quadre anche caratteristiche, avversioni e doni;
    - fra quadre sono ammessi livello e specializzazione: [Mirare 3], [Manualità: elettronica].
+   data-escludi aggiunge elementi in cui non cercare.
    Fonti: elenco generato dall'Addenda a ogni pubblicazione; sul forum principale oggetti e doni
    sono letti dalle pagine del negozio. La copia accanto a questo file serve solo se una fonte non risponde. */
 (function () {
@@ -11,7 +12,8 @@
   window.slvDescrizioni = true;
   var script = document.currentScript;
   var AMBITO = script.getAttribute('data-ambito') || '.post table.color, .quest-code';
-  var COPIA = script.src.replace(/[^\/]*$/, ''), ADDENDA = 'https://slv-addenda.netlify.app/descrizioni/';
+  var ESCLUSI = 'a,button,script,style,textarea,input,select,pre,code,.code,.slv-voce,.slv-box' + (script.getAttribute('data-escludi') ? ',' + script.getAttribute('data-escludi') : '');
+  var COPIA = script.src.replace(/[^\/]*$/, ''), ADDENDA = /\/descrizioni\/$/.test(COPIA) ? COPIA : 'https://slv-addenda.netlify.app/descrizioni/';
   var FORUM = 'https://salvation.forumcommunity.net', DURATA = 10 * 60 * 1000;
   var BASE = ADDENDA, testi = {}, voci = [];
   var perNome = new Map(), frasi = [], box, attivo = null, bloccato = false, tApri, tChiudi;
@@ -28,6 +30,8 @@
     dove.push(testo.length);
     return { t: out, dove: dove };
   }
+  // Nell'Addenda la pagina di una voce non rimanda a sé stessa.
+  var h1 = ADDENDA === COPIA && document.querySelector('h1'), PROPRIO = h1 ? chiave(h1.textContent) : '';
   function chiave(s) { return norma(s).t.trim(); }
   function cerca(s) {
     var k = chiave(s);
@@ -61,10 +65,11 @@
     var w = document.createTreeWalker(radice, NodeFilter.SHOW_TEXT, null), nodi = [], n;
     while ((n = w.nextNode())) {
       if (n.nodeValue.trim().length > 1 &&
-        !n.parentElement.closest('a,button,script,style,textarea,input,select,pre,code,.code,.slv-voce,.slv-box')) nodi.push(n);
+        !n.parentElement.closest(ESCLUSI)) nodi.push(n);
     }
     nodi.forEach(function (nodo) {
       var testo = nodo.nodeValue, esiti = trova(testo, frasi[nodo.parentElement.closest('.quest-code') ? 1 : 2]);
+      if (PROPRIO) esiti = esiti.filter(function (e) { return e[2] !== PROPRIO; });
       if (!esiti.length) return;
       var f = document.createDocumentFragment(), p = 0;
       esiti.forEach(function (e) {
