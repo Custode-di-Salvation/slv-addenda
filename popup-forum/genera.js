@@ -40,8 +40,9 @@ function pulisci(nodi) {
   }
   return nodi;
 }
+// L'icona dell'energia diventa testo: sulla versione mobile del forum quel carattere non c'è.
 const html = (s) => {
-  const d = parseDocument(String(s)); pulisci(d.children);
+  const d = parseDocument(String(s).replace(/<i class="[^"]*fa-bolt[^"]*"[^>]*>\s*<\/i>/g, 'energia')); pulisci(d.children);
   return D.getOuterHTML(d.children, { decodeEntities: true, encodeEntities: 'utf8' })
     .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16))).replace(/&apos;/g, "'")
     .replace(/<span>([^<]*)<\/span>/g, '$1').replace(/\s+/g, ' ').trim();

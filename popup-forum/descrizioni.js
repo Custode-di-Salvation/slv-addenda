@@ -184,7 +184,13 @@
     '.slv-link{display:inline-block;margin:10px 0 4px;color:#9a1e24;text-decoration:underline}';
 
   function avvia() {
-    if (!document.querySelector(AMBITO)) return;
+    // Se i post arrivano dopo (versione mobile), si parte quando compaiono.
+    if (!document.querySelector(AMBITO)) {
+      new MutationObserver(function (_, o) {
+        if (document.querySelector(AMBITO)) { o.disconnect(); avvia(); }
+      }).observe(document.body, { childList: true, subtree: true });
+      return;
+    }
     fetch(BASE + 'indice.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (voci) {
       var libere = { 1: new Set(), 2: new Set() };
       voci.forEach(function (v) {
