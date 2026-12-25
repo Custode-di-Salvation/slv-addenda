@@ -1,15 +1,16 @@
 /* Descrizioni al passaggio del mouse.
-   - dentro il quest code (o l'ambito in data-ambito) riconosce i nomi dell'elenco;
-   - i nomi di più parole valgono sempre, quelli di una parola solo fra [quadre];
+   - nel testo dei post (o nell'ambito in data-ambito) riconosce i nomi dell'indice;
+   - nel quest code bastano i nomi di più parole; quelli di una parola, le abilità e i tratti vogliono le [quadre];
+   - fuori dal quest code vogliono le quadre anche caratteristiche, avversioni e doni;
    - fra quadre sono ammessi livello e specializzazione: [Mirare 3], [Manualità: elettronica]. */
 (function () {
   'use strict';
   if (window.slvDescrizioni) return;
   window.slvDescrizioni = true;
   var script = document.currentScript;
-  var AMBITO = script.getAttribute('data-ambito') || '.quest-code';
-  var ELENCO = script.src.replace(/[^\/]*$/, 'elenco.json');
-  var perNome = new Map(), frasi = null, box, attivo = null, bloccato = false, tApri, tChiudi;
+  var AMBITO = script.getAttribute('data-ambito') || '.post table.color, .quest-code';
+  var BASE = script.src.replace(/[^\/]*$/, ''), testi = {};
+  var perNome = new Map(), frasi = [], box, attivo = null, bloccato = false, tApri, tChiudi;
 
   // Un carattere in ingresso produce 0 o più caratteri: "dove" riporta alla posizione originale.
   function norma(testo) {
@@ -33,19 +34,19 @@
     return perNome.has(k) ? k : null;
   }
 
-  function trova(testo) {
+  function trova(testo, frase) {
     var n = norma(testo), esiti = [], m;
     var quadre = /\[([^\[\]]{2,90})\]/g;
     while ((m = quadre.exec(n.t))) {
       var k = cerca(m[1]);
       if (k) esiti.push([n.dove[m.index], n.dove[m.index + m[0].length - 1] + 1, k]);
     }
-    if (frasi) {
-      frasi.lastIndex = 0;
-      while ((m = frasi.exec(n.t))) {
+    if (frase) {
+      frase.lastIndex = 0;
+      while ((m = frase.exec(n.t))) {
         var da = m.index + m[1].length, a = da + m[2].length;
         var x = n.dove[da], y = n.dove[a - 1] + 1;
-        frasi.lastIndex = a;
+        frase.lastIndex = a;
         if (!esiti.some(function (e) { return x < e[1] && y > e[0]; })) esiti.push([x, y, m[2]]);
       }
     }
@@ -56,10 +57,10 @@
     var w = document.createTreeWalker(radice, NodeFilter.SHOW_TEXT, null), nodi = [], n;
     while ((n = w.nextNode())) {
       if (n.nodeValue.trim().length > 1 &&
-        !n.parentElement.closest('a,button,script,style,textarea,input,select,.slv-voce,.slv-box')) nodi.push(n);
+        !n.parentElement.closest('a,button,script,style,textarea,input,select,pre,code,.code,.slv-voce,.slv-box')) nodi.push(n);
     }
     nodi.forEach(function (nodo) {
-      var testo = nodo.nodeValue, esiti = trova(testo);
+      var testo = nodo.nodeValue, esiti = trova(testo, frasi[nodo.parentElement.closest('.quest-code') ? 1 : 2]);
       if (!esiti.length) return;
       var f = document.createDocumentFragment(), p = 0;
       esiti.forEach(function (e) {
@@ -85,6 +86,30 @@
     if (testo) e.textContent = testo;
     return e;
   }
+  function carica(gruppo) {
+    if (!testi[gruppo]) {
+      testi[gruppo] = fetch(BASE + 'testi/' + gruppo + '.json').then(function (r) {
+        if (!r.ok) throw new Error(r.status);
+        return r.json();
+      });
+      testi[gruppo].catch(function () { delete testi[gruppo]; });
+    }
+    return testi[gruppo];
+  }
+  function riempi(parte, v) {
+    var st = Object.keys(v.s || {});
+    if (st.length) {
+      var dl = crea('dl', 'slv-dati');
+      st.forEach(function (k) {
+        var r = crea('div'), dd = crea('dd');
+        dd.innerHTML = v.s[k]; r.append(crea('dt', '', k), dd); dl.append(r);
+      });
+      parte.append(dl);
+    }
+    var d = crea('div', 'slv-testo'); d.lang = 'it'; d.innerHTML = v.d; parte.append(d);
+    var a = crea('a', 'slv-link', 'Apri la pagina'); a.href = v.u; a.target = '_blank'; a.rel = 'noopener';
+    parte.append(a);
+  }
   function apri(span, fisso) {
     clearTimeout(tChiudi); clearTimeout(tApri);
     if (attivo === span && !box.hidden) { bloccato = bloccato || fisso; return; }
@@ -94,22 +119,12 @@
     x.type = 'button'; x.setAttribute('aria-label', 'Chiudi'); x.addEventListener('click', chiudi);
     var corpo = crea('div', 'slv-corpo');
     perNome.get(span.dataset.voce).forEach(function (v) {
-      corpo.append(crea('div', 'slv-cat', v.c), crea('div', 'slv-nome', v.n));
-      var st = Object.keys(v.s || {});
-      if (st.length) {
-        var dl = crea('dl', 'slv-dati');
-        st.forEach(function (k) {
-          var r = crea('div');
-          r.append(crea('dt', '', k === 'abilita' ? 'abilità' : k), crea('dd', '', String(v.s[k]).replace(/<[^>]*>/g, '')));
-          dl.append(r);
-        });
-        corpo.append(dl);
-      }
-      var d = crea('div', 'slv-testo'); d.lang = 'it'; d.innerHTML = v.d; corpo.append(d);
-      if (/^https:/.test(v.u || '')) {
-        var a = crea('a', 'slv-link', 'Apri la pagina'); a.href = v.u; a.target = '_blank'; a.rel = 'noopener';
-        corpo.append(a);
-      }
+      var parte = crea('div', 'slv-parte'), attesa = crea('div', 'slv-attesa', 'Carico la descrizione\u2026');
+      parte.append(crea('div', 'slv-cat', v[1]), crea('div', 'slv-nome', v[0][0]), attesa);
+      corpo.append(parte);
+      carica(v[2]).then(function (t) { attesa.remove(); riempi(parte, t[v[3]]); }, function () {
+        attesa.textContent = 'Descrizione non disponibile, riprova.';
+      }).then(function () { if (attivo === span) posiziona(); });
     });
     box.append(x, corpo);
     box.setAttribute('aria-label', span.textContent);
@@ -135,6 +150,7 @@
       var s = voce(e);
       if (s) {
         clearTimeout(tChiudi); clearTimeout(tApri);
+        perNome.get(s.dataset.voce).forEach(function (v) { carica(v[2]); });
         if (s !== attivo) tApri = setTimeout(function () { apri(s); }, 150);
       } else if (box.contains(e.target)) { clearTimeout(tChiudi); clearTimeout(tApri); }
     });
@@ -163,22 +179,29 @@
     '.slv-x{position:absolute;top:6px;right:12px;width:28px;height:28px;padding:0;border:0;background:#131417;color:#aaaaaf;font-size:20px;line-height:1;cursor:pointer}.slv-x:hover{color:#fff}' +
     '.slv-cat{font:10px/1.4 "DM Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:#95959f;padding-right:30px}' +
     '.slv-nome{font:600 20px/1.3 Cinzel,Georgia,serif;color:#e4e4e5;margin:2px 0 12px;padding-right:30px}' +
-    '.slv-dati{margin:0 0 12px;padding:8px 0;border:solid rgba(255,255,255,.1);border-width:1px 0}.slv-dati>div{display:flex;gap:10px}.slv-dati dt{flex:0 0 76px;color:#95959f;font-weight:400;text-transform:capitalize}.slv-dati dd{margin:0;color:#e4e4e5}' +
-    '.slv-testo{text-align:justify;hyphens:auto}.slv-testo p{margin:0 0 10px}.slv-testo ul,.slv-testo ol{margin:0 0 10px;padding-left:18px}.slv-testo li{margin-bottom:6px}.slv-testo strong,.slv-testo b{color:#e4e4e5}' +
+    '.slv-dati{margin:0 0 12px;padding:8px 0;border:solid rgba(255,255,255,.1);border-width:1px 0}.slv-dati>div{display:flex;gap:10px}.slv-dati dt{flex:0 0 96px;color:#95959f;font-weight:400}.slv-dati dt::first-letter{text-transform:uppercase}.slv-dati dd{margin:0;color:#e4e4e5}' +
+    '.slv-testo{text-align:justify;hyphens:auto}.slv-testo p{margin:0 0 10px}.slv-testo ul,.slv-testo ol{margin:0 0 10px;padding-left:20px}.slv-testo li{position:relative;margin-bottom:6px}.slv-testo ul{list-style:none}.slv-testo ul>li::before{content:"\\25b8";color:#9a1e24;position:absolute;left:-20px}.slv-testo h2,.slv-testo h3,.slv-testo h4{font:600 14px/1.4 Cinzel,Georgia,serif;color:#9a1e24;text-align:left;margin:16px 0 6px;padding:0}.slv-testo h4{color:#e4e4e5}.slv-testo a{color:#9a1e24;text-decoration:underline}.slv-testo img{max-width:100%;height:auto}.slv-testo table{display:block;overflow-x:auto}.slv-testo .step-item{display:flex;gap:10px}.slv-testo .step-number{color:#9a1e24;font-weight:700}.slv-testo .step-content{flex:1;min-width:0}.slv-testo .latin{font-style:italic}.slv-attesa{color:#95959f}.slv-parte+.slv-parte{margin-top:18px;padding-top:16px;border-top:1px solid rgba(255,255,255,.1)}.slv-testo strong,.slv-testo b{color:#e4e4e5}' +
     '.slv-link{display:inline-block;margin:10px 0 4px;color:#9a1e24;text-decoration:underline}';
 
   function avvia() {
     if (!document.querySelector(AMBITO)) return;
-    fetch(ELENCO).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (voci) {
+    fetch(BASE + 'indice.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (voci) {
+      var libere = { 1: new Set(), 2: new Set() };
       voci.forEach(function (v) {
-        var k = chiave(v.n);
-        if (!perNome.has(k)) perNome.set(k, []);
-        perNome.get(k).push(v);
+        v[0].forEach(function (nome) {
+          var k = chiave(nome);
+          if (!perNome.has(k)) perNome.set(k, []);
+          if (perNome.get(k).indexOf(v) < 0) perNome.get(k).push(v);
+          if (v[4]) libere[1].add(k);
+          if (v[4] === 2) libere[2].add(k);
+        });
       });
-      var piu = Array.from(perNome.keys()).filter(function (k) { return k.indexOf(' ') > 0; })
-        .sort(function (a, b) { return b.length - a.length; })
-        .map(function (k) { return k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); });
-      if (piu.length) frasi = new RegExp('(^|[^\\p{L}\\p{N}])(' + piu.join('|') + ')(?![\\p{L}\\p{N}])', 'gu');
+      // frasi[1] vale nel quest code, frasi[2] nel resto del post.
+      [1, 2].forEach(function (dove) {
+        var nomi = Array.from(libere[dove]).sort(function (a, b) { return b.length - a.length; })
+          .map(function (k) { return k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); });
+        if (nomi.length) frasi[dove] = new RegExp('(^|[^\\p{L}\\p{N}])(' + nomi.join('|') + ')(?![\\p{L}\\p{N}])', 'gu');
+      });
       document.head.append(crea('style', '', CSS));
       box = crea('div', 'slv-box'); box.hidden = true; box.setAttribute('role', 'dialog');
       document.body.append(box);
