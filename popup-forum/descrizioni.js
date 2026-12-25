@@ -71,6 +71,10 @@
         f.append(s); p = e[1];
       });
       f.append(testo.slice(p));
+      // Nei contenitori flex (es. il titolo dell'azione) i pezzi sciolti perderebbero gli spazi.
+      if (/flex|grid/.test(getComputedStyle(nodo.parentElement).display)) {
+        var unico = document.createElement('span'); unico.append(f); f = unico;
+      }
       nodo.replaceWith(f);
     });
   }
