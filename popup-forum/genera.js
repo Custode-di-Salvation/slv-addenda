@@ -1,12 +1,15 @@
 /* Genera indice.json e testi/*.json per descrizioni.js.
-   Uso: npm run build && node popup-forum/genera.js
+   A ogni build l'Addenda li scrive in _site/descrizioni/ (vedi eleventy.config.js).
+   Per aggiornare la copia di riserva: npm run build && node popup-forum/genera.js
    Addenda: specie.json, abilità, pagine di riti e sigilli già compilate in _site.
-   Forum: negozio.json (copia di oggetti e doni del negozio). */
+   Forum: negozio.json, copia di riserva: sul forum principale oggetti e doni sono letti dal vivo. */
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const { parseDocument, DomUtils: D } = require('htmlparser2');
 const radice = path.resolve(__dirname, '..'), qui = __dirname;
 const SITO = 'https://slv-addenda.netlify.app', FORUM = 'https://salvation.forumcommunity.net';
 const leggi = (f) => JSON.parse(fs.readFileSync(path.join(radice, f), 'utf8'));
+
+function genera(sito, uscita) {
 const indice = [], testi = {};
 
 const VUOTE = new Set('il lo la i gli le l un uno una di a da in con su per tra fra e ed o del dello della dei degli delle dell al allo alla ai agli alle all dal dalla dall nel nello nella nell sul sulla sull'.split(' '));
@@ -76,7 +79,7 @@ for (const a of abilita) {
 }
 
 function pagine(cartella, livelli, gruppo, tipo) {
-  const base = path.join(radice, '_site', cartella);
+  const base = path.join(sito, cartella);
   for (const f of fs.readdirSync(base, { recursive: true }).sort()) {
     if (path.basename(f) !== 'index.html') continue;
     const doc = parseDocument(fs.readFileSync(path.join(base, f), 'utf8'));
@@ -128,9 +131,13 @@ for (const v of [...indice]) {
   indice.splice(indice.indexOf(v), 1);
 }
 
-fs.rmSync(path.join(qui, 'testi'), { recursive: true, force: true });
-fs.mkdirSync(path.join(qui, 'testi'));
-for (const [g, v] of Object.entries(testi)) fs.writeFileSync(path.join(qui, 'testi', `${g}.json`), JSON.stringify(v));
-fs.writeFileSync(path.join(qui, 'indice.json'), JSON.stringify(indice));
+fs.rmSync(path.join(uscita, 'testi'), { recursive: true, force: true });
+fs.mkdirSync(path.join(uscita, 'testi'), { recursive: true });
+for (const [g, v] of Object.entries(testi)) fs.writeFileSync(path.join(uscita, 'testi', `${g}.json`), JSON.stringify(v));
+fs.writeFileSync(path.join(uscita, 'indice.json'), JSON.stringify(indice));
 const conta = {}; for (const v of indice) conta[v[2]] = (conta[v[2]] || 0) + 1;
 console.log(indice.length, 'voci', conta);
+}
+
+module.exports = genera;
+if (require.main === module) genera(path.join(radice, '_site'), qui);

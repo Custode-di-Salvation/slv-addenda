@@ -69,6 +69,11 @@ module.exports = function (eleventyConfig) {
 
   eleventyConfig.on("eleventy.after", require("./scripts/build-search-index.js"));
 
+  // Descrizioni al passaggio del mouse: elenco rigenerato a ogni build, letto anche dal forum.
+  eleventyConfig.addPassthroughCopy({ "popup-forum/descrizioni.js": "descrizioni/descrizioni.js" });
+  eleventyConfig.on("eleventy.after", ({ dir }) =>
+    require("./popup-forum/genera.js")(dir.output, `${dir.output}/descrizioni`));
+
   // Collezione delle guide di divinazione, nell'ordine dato dal campo "ordine"
   eleventyConfig.addCollection("divinazione", (collectionApi) => {
     return collectionApi

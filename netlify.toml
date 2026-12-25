@@ -4,3 +4,9 @@
 
 [build.environment]
   NODE_VERSION = "20"
+
+# Il forum legge da qui le descrizioni.
+[[headers]]
+  for = "/descrizioni/*"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"
