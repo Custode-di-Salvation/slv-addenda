@@ -172,6 +172,41 @@
     return t;
   }
   // Le parole dell'utente entrano solo come testo, sotto la descrizione dell'Emporio.
+  function collegati(parte, titolo, lista) {
+    if (!lista || !lista.length) return;
+    var sezione = crea('div', 'slv-agg');
+    sezione.append(crea('div', 'slv-cat', titolo));
+    lista.forEach(function (voce) {
+      var articolo = articoli.get(voce.articolo);
+      var riga = crea('details', 'slv-apri'), testa = crea('summary');
+      var foto = figura(voce.image || (articolo && articolo.i));
+      if (foto) {
+        foto.alt = '';
+        foto.addEventListener('error', function () { foto.remove(); });
+        testa.append(foto);
+      }
+      testa.append(crea('span', '', voce.nome));
+      riga.append(testa);
+      var testo = crea('div', 'slv-testo');
+      testo.lang = 'it';
+      // Solo la descrizione del catalogo, già codificata da oggetto().
+      if (articolo && articolo.d) testo.innerHTML = articolo.d;
+      else testo.textContent = 'Descrizione non disponibile.';
+      riga.append(testo);
+      testa.addEventListener('click', function () { clearTimeout(tChiudi); bloccato = true; });
+      riga.addEventListener('toggle', function () {
+        if (!box.contains(riga) || box.hidden) return;
+        posiziona();
+        var corpo = riga.closest('.slv-corpo');
+        if (corpo && riga.open) {
+          var y = testa.getBoundingClientRect().top - corpo.getBoundingClientRect().top;
+          if (y < 0 || y + riga.offsetHeight > corpo.clientHeight) corpo.scrollTop += y - 8;
+        }
+      });
+      sezione.append(riga);
+    });
+    parte.append(sezione);
+  }
   function personale(x, corta) {
     var a = articoli.get(x.articolo), parte = crea('div', 'slv-parte');
     var cat = a ? a.c.replace('Emporio \u00b7 ', '') + (chiave(a.n) !== chiave(x.nome) ? ' \u00b7 ' + a.n : '') : 'Oggetto personale';
@@ -183,6 +218,8 @@
       x.extra.split(/\n+/).forEach(function (t) { if (t.trim()) g.append(crea('p', '', t.trim())); });
       parte.append(g);
     }
+    collegati(parte, 'Accessori montati', x.accessori);
+    if (x.ghostGun) collegati(parte, 'Modifiche permanenti', [{ nome: 'Ghost Gun', articolo: '062a3fdb-06e1-4ad3-8123-ffc3606bd344' }]);
     return parte;
   }
   function apri(span, fisso) {
@@ -272,7 +309,11 @@
     window.addEventListener('resize', posiziona);
   }
 
-  var CSS = '.slv-voce{border-bottom:1px dotted #8e93a3;cursor:help}.slv-voce:hover,.slv-voce:focus-visible{color:#9a1e24;outline:0}' +
+  var CSS = '.slv-box .slv-apri{margin:4px 0 0;background:#1d1e21;border-radius:4px;text-align:left;overflow-wrap:anywhere}' +
+    '.slv-box .slv-apri>summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;padding:7px 10px;min-height:28px;color:#e4e4e5;font:600 12px/1.35 "Open Sans",sans-serif}' +
+    '.slv-apri>summary::-webkit-details-marker{display:none}.slv-apri>summary:after{content:"\\25be";margin-left:auto;color:#aab1bb}.slv-apri[open]>summary:after{transform:rotate(180deg)}' +
+    '.slv-box .slv-apri>summary img{width:28px;height:28px;object-fit:contain}.slv-box .slv-apri>.slv-testo{padding:0 10px 10px}.slv-box .slv-apri>.slv-testo p{margin:0}' +
+    '.slv-voce{border-bottom:1px dotted #8e93a3;cursor:help}.slv-voce:hover,.slv-voce:focus-visible{color:#9a1e24;outline:0}' +
     '.slv-box{position:fixed;z-index:99999;box-sizing:border-box;width:min(440px,calc(100vw - 20px));display:flex;flex-direction:column;background:#131417;color:#c9c9cd;border:1px solid rgba(255,255,255,.12);border-radius:4px;box-shadow:0 14px 40px rgba(0,0,0,.65);font:13px/1.6 "Open Sans",sans-serif;text-align:left;letter-spacing:0;text-transform:none}' +
     '.slv-box[hidden]{display:none}.slv-corpo{overflow-y:auto;overscroll-behavior:contain;padding:16px 18px}' +
     '.slv-x{position:absolute;z-index:1;border-radius:3px;top:6px;right:12px;width:28px;height:28px;padding:0;border:0;background:#131417;color:#aaaaaf;font-size:20px;line-height:1;cursor:pointer}.slv-x:hover{color:#fff}' +
@@ -413,7 +454,7 @@
     [['doni', leggiDoni], ['oggetti', leggiOggetti]].forEach(function (x) {
       if (x[0] === 'doni' && location.origin !== FORUM) return;
       var usa = x[0] === 'oggetti' ? usaOggetti : sostituisci.bind(null, 'doni');
-      var posto = 'slv-descrizioni-' + x[0] + '-2', salvato = null;
+      var posto = 'slv-descrizioni-' + x[0] + (x[0] === 'oggetti' ? '-3' : '-2'), salvato = null;
       try { salvato = JSON.parse(localStorage.getItem(posto)); } catch (e) {}
       if (salvato && salvato.v) usa(salvato.v, dopo);
       if (salvato && Date.now() - salvato.t < DURATA) return;
