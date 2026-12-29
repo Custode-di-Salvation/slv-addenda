@@ -4,8 +4,9 @@
    - fuori dal quest code vogliono le quadre anche caratteristiche, avversioni e doni;
    - fra quadre sono ammessi livello e specializzazione: [Mirare 3], [Manualità: elettronica].
    data-escludi aggiunge elementi in cui non cercare.
-   Fonti: elenco generato dall'Addenda a ogni pubblicazione; sul forum principale oggetti e doni
-   sono letti dalle pagine del negozio. La copia accanto a questo file serve solo se una fonte non risponde. */
+   Fonti: elenco generato dall'Addenda a ogni pubblicazione; oggetti dall'Emporio; doni, sul forum principale,
+   dalla loro pagina. La copia accanto a questo file serve solo se una fonte non risponde.
+   Nei post valgono anche gli oggetti personalizzati dall'autore del post (profilo, Acquisti > Personalizza). */
 (function () {
   'use strict';
   if (window.slvDescrizioni) return;
@@ -15,6 +16,8 @@
   var ESCLUSI = 'a,button,script,style,textarea,input,select,pre,code,.code,.slv-voce,.slv-box' + (script.getAttribute('data-escludi') ? ',' + script.getAttribute('data-escludi') : '');
   var COPIA = script.src.replace(/[^\/]*$/, ''), ADDENDA = /\/descrizioni\/$/.test(COPIA) ? COPIA : 'https://slv-addenda.netlify.app/descrizioni/';
   var FORUM = 'https://salvation.forumcommunity.net', DURATA = 10 * 60 * 1000;
+  var EMPORIO = script.getAttribute('data-emporio') || 'https://salvation-portafoglio.salvation-newsboard-bridge.workers.dev/descrizioni/';
+  var articoli = new Map(), personali = {};
   var BASE = ADDENDA, testi = {}, voci = [];
   var perNome = new Map(), frasi = [], box, attivo = null, bloccato = false, tApri, tChiudi;
 
@@ -33,23 +36,50 @@
   // Nell'Addenda la pagina di una voce non rimanda a sé stessa.
   var h1 = ADDENDA === COPIA && document.querySelector('h1'), PROPRIO = h1 ? chiave(h1.textContent) : '';
   function chiave(s) { return norma(s).t.trim(); }
-  function cerca(s) {
+  // Oggetti personalizzati dall'autore del post in cui si trova l'elemento.
+  function autore(e) {
+    var post = e.closest('.post'), m = post && post.className.match(/(?:^|\s)box_m(\d+)/);
+    return m ? m[1] : '';
+  }
+  function suoi(e) { return personali[autore(e)] || null; }
+  function cerca(s, p) {
     var k = chiave(s);
-    if (perNome.has(k)) return k;
+    if (perNome.has(k) || (p && p.nomi.has(k))) return k;
     k = k.replace(/\s*(?:[+\-\u2013,(]\s*)?(?:lv|lvl|liv|livello)?\.?\s*[+]?\d+\s*\)?$/, '');
     if (perNome.has(k)) return k;
     k = k.split(':')[0].trim();
     return perNome.has(k) ? k : null;
   }
 
-  function trova(testo, frase) {
+  // [Oggetto: Nome PG], anche con il solo nome: sceglie la versione di quel PG.
+  function sceltoPg(righe, scritto) {
+    var i = scritto.lastIndexOf(':'), c = i < 0 ? '' : chiave(scritto.slice(i + 1));
+    if (!c) return null;
+    var x = righe.find(function (x) { return chiave(x.pg) === c; }) ||
+      righe.find(function (x) { return chiave(x.pg).split(/[ '-]/).indexOf(c) >= 0; });
+    return x ? x.pg : null;
+  }
+  function mostraPg(s, pg) {
+    s.dataset.pg = pg;
+    s.textContent = s.textContent.slice(1, s.textContent.lastIndexOf(':')).trim();
+  }
+  // Le voci già segnate prima che arrivassero gli oggetti personali.
+  function scegliPg() {
+    document.querySelectorAll('.post .slv-voce:not([data-pg])').forEach(function (s) {
+      var p = suoi(s), t = s.textContent, righe = p && p.nomi.get(s.dataset.voce);
+      var pg = righe && /^\[.+:.+\]$/.test(t) ? sceltoPg(righe, t.slice(1, -1)) : null;
+      if (pg) mostraPg(s, pg);
+    });
+  }
+  function trova(testo, frase, p) {
     var n = norma(testo), esiti = [], m;
     var quadre = /\[([^\[\]]{2,90})\]/g;
     while ((m = quadre.exec(n.t))) {
-      var k = cerca(m[1]);
-      if (k) esiti.push([n.dove[m.index], n.dove[m.index + m[0].length - 1] + 1, k]);
+      var k = cerca(m[1], p), pg = k && p && p.nomi.has(k) ? sceltoPg(p.nomi.get(k), m[1]) : null;
+      if (k) esiti.push([n.dove[m.index], n.dove[m.index + m[0].length - 1] + 1, k, pg]);
     }
-    if (frase) {
+    [p && p.frase, frase].forEach(function (frase) {
+      if (!frase) return;
       frase.lastIndex = 0;
       while ((m = frase.exec(n.t))) {
         var da = m.index + m[1].length, a = da + m[2].length;
@@ -57,7 +87,7 @@
         frase.lastIndex = a;
         if (!esiti.some(function (e) { return x < e[1] && y > e[0]; })) esiti.push([x, y, m[2]]);
       }
-    }
+    });
     return esiti.sort(function (p, q) { return p[0] - q[0]; });
   }
 
@@ -68,7 +98,7 @@
         !n.parentElement.closest(ESCLUSI)) nodi.push(n);
     }
     nodi.forEach(function (nodo) {
-      var testo = nodo.nodeValue, esiti = trova(testo, frasi[nodo.parentElement.closest('.quest-code') ? 1 : 2]);
+      var testo = nodo.nodeValue, esiti = trova(testo, frasi[nodo.parentElement.closest('.quest-code') ? 1 : 2], suoi(nodo.parentElement));
       if (PROPRIO) esiti = esiti.filter(function (e) { return e[2] !== PROPRIO; });
       if (!esiti.length) return;
       var f = document.createDocumentFragment(), p = 0;
@@ -78,6 +108,7 @@
         s.className = 'slv-voce'; s.tabIndex = 0; s.setAttribute('role', 'button');
         s.setAttribute('aria-haspopup', 'dialog'); s.dataset.voce = e[2];
         s.textContent = testo.slice(e[0], e[1]);
+        if (e[3]) mostraPg(s, e[3]);
         f.append(s); p = e[1];
       });
       f.append(testo.slice(p));
@@ -116,8 +147,43 @@
       parte.append(dl);
     }
     var d = crea('div', 'slv-testo'); d.lang = 'it'; d.innerHTML = v.d; parte.append(d);
-    var a = crea('a', 'slv-link', 'Apri la pagina'); a.href = v.u; a.target = '_blank'; a.rel = 'noopener';
-    parte.append(a);
+  }
+  function rimando(url) {
+    var a = crea('a', 'slv-link', 'Apri \u2197'); a.href = url; a.target = '_blank'; a.rel = 'noopener';
+    return a;
+  }
+  function figura(src) {
+    if (!/^https:\/\/i\.imgur\.com\//.test(src || '')) return null;
+    var i = crea('img'); i.alt = ''; i.referrerPolicy = 'no-referrer';
+    i.addEventListener('error', function () { i.remove(); });
+    i.src = src;
+    return i;
+  }
+  // Con l'immagine il rimando sta sopra di essa, a destra; senza, accanto al nome.
+  function testata(cat, nome, img, url) {
+    var t = crea('div', 'slv-testa'), i = figura(img), f = crea('div', 'slv-foto'), n = crea('div', 'slv-nome', nome);
+    var a = url && rimando(url);
+    if (i) {
+      f.append(i); t.append(f);
+      if (a) f.append(a);
+      i.addEventListener('error', function () { f.remove(); if (a) n.append(a); });
+    } else if (a) n.append(a);
+    t.append(crea('div', 'slv-cat', cat), n);
+    return t;
+  }
+  // Le parole dell'utente entrano solo come testo, sotto la descrizione dell'Emporio.
+  function personale(x, corta) {
+    var a = articoli.get(x.articolo), parte = crea('div', 'slv-parte');
+    var cat = a ? a.c.replace('Emporio \u00b7 ', '') + (chiave(a.n) !== chiave(x.nome) ? ' \u00b7 ' + a.n : '') : 'Oggetto personale';
+    parte.append(testata(cat, x.nome, x.image || (a && a.i), a && a.u));
+    if (a && !corta) riempi(parte, a);
+    if (x.extra) {
+      var g = crea('div', 'slv-agg');
+      g.append(crea('div', 'slv-cat', 'Aggiunte di ' + x.pg));
+      x.extra.split(/\n+/).forEach(function (t) { if (t.trim()) g.append(crea('p', '', t.trim())); });
+      parte.append(g);
+    }
+    return parte;
   }
   function apri(span, fisso) {
     clearTimeout(tChiudi); clearTimeout(tApri);
@@ -127,11 +193,35 @@
     var x = crea('button', 'slv-x', '\u00d7');
     x.type = 'button'; x.setAttribute('aria-label', 'Chiudi'); x.addEventListener('click', chiudi);
     var corpo = crea('div', 'slv-corpo');
-    (perNome.get(span.dataset.voce) || []).forEach(function (v) {
+    var p = suoi(span), miei = p && p.nomi.get(span.dataset.voce) || [];
+    // La versione personale prende il posto dello stesso articolo dell'Emporio.
+    var basi = (perNome.get(span.dataset.voce) || []).filter(function (v) {
+      return !miei.some(function (x) { return v[5] && v[5].id === x.articolo; });
+    });
+    if (span.dataset.pg) miei = miei.filter(function (x) { return x.pg === span.dataset.pg; });
+    var pg = miei.map(function (x) { return x.pg; }).filter(function (n, i, l) { return l.indexOf(n) === i; });
+    var schede = crea('div', 'slv-pg'), gruppi = pg.map(function (n, i) {
+      var g = crea('div', 'slv-gruppo'), b = crea('button', '', n);
+      b.type = 'button'; g.hidden = i > 0; b.setAttribute('aria-pressed', String(!i));
+      b.addEventListener('click', function () {
+        gruppi.forEach(function (h) { h.hidden = h !== g; });
+        Array.from(schede.children).forEach(function (c) { c.setAttribute('aria-pressed', String(c === b)); });
+        bloccato = true; posiziona();
+      });
+      miei.forEach(function (x) {
+        var a = articoli.get(x.articolo);
+        if (x.pg === n) g.append(personale(x, a && a.nascosto && basi.length));
+      });
+      schede.append(b);
+      return g;
+    });
+    if (pg.length > 1) corpo.append(schede);
+    gruppi.forEach(function (g) { corpo.append(g); });
+    basi.forEach(function (v) {
       var parte = crea('div', 'slv-parte'), attesa = crea('div', 'slv-attesa', 'Carico la descrizione\u2026');
-      parte.append(crea('div', 'slv-cat', v[1]), crea('div', 'slv-nome', v[0][0]), attesa);
+      parte.append(testata(v[1], v[0][0], v[5] && v[5].i, v[5] && v[5].u), attesa);
       corpo.append(parte);
-      carica(v[2]).then(function (t) { attesa.remove(); riempi(parte, t[v[3]]); }, function () {
+      carica(v[2]).then(function (t) { attesa.remove(); riempi(parte, t[v[3]]); if (!v[5]) parte.querySelector('.slv-nome').append(rimando(t[v[3]].u)); }, function () {
         attesa.textContent = 'Descrizione non disponibile, riprova.';
       }).then(function () { if (attivo === span) posiziona(); });
     });
@@ -183,14 +273,17 @@
   }
 
   var CSS = '.slv-voce{border-bottom:1px dotted #8e93a3;cursor:help}.slv-voce:hover,.slv-voce:focus-visible{color:#9a1e24;outline:0}' +
-    '.slv-box{position:fixed;z-index:99999;box-sizing:border-box;width:min(440px,calc(100vw - 20px));display:flex;flex-direction:column;background:#131417;color:#c9c9cd;border:1px solid rgba(255,255,255,.12);border-top:2px solid #9a1e24;border-radius:4px;box-shadow:0 14px 40px rgba(0,0,0,.65);font:13px/1.6 "Open Sans",sans-serif;text-align:left;letter-spacing:0;text-transform:none}' +
+    '.slv-box{position:fixed;z-index:99999;box-sizing:border-box;width:min(440px,calc(100vw - 20px));display:flex;flex-direction:column;background:#131417;color:#c9c9cd;border:1px solid rgba(255,255,255,.12);border-radius:4px;box-shadow:0 14px 40px rgba(0,0,0,.65);font:13px/1.6 "Open Sans",sans-serif;text-align:left;letter-spacing:0;text-transform:none}' +
     '.slv-box[hidden]{display:none}.slv-corpo{overflow-y:auto;overscroll-behavior:contain;padding:16px 18px}' +
-    '.slv-x{position:absolute;top:6px;right:12px;width:28px;height:28px;padding:0;border:0;background:#131417;color:#aaaaaf;font-size:20px;line-height:1;cursor:pointer}.slv-x:hover{color:#fff}' +
+    '.slv-x{position:absolute;z-index:1;border-radius:3px;top:6px;right:12px;width:28px;height:28px;padding:0;border:0;background:#131417;color:#aaaaaf;font-size:20px;line-height:1;cursor:pointer}.slv-x:hover{color:#fff}' +
     '.slv-cat{font:10px/1.4 "DM Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:#95959f;padding-right:30px}' +
     '.slv-nome{font:600 20px/1.3 Cinzel,Georgia,serif;color:#e4e4e5;margin:2px 0 12px;padding-right:30px}' +
     '.slv-dati{margin:0 0 12px;padding:8px 0;border:solid rgba(255,255,255,.1);border-width:1px 0}.slv-dati>div{display:flex;gap:10px}.slv-dati dt{flex:0 0 96px;color:#95959f;font-weight:400}.slv-dati dt::first-letter{text-transform:uppercase}.slv-dati dd{margin:0;color:#e4e4e5}' +
     '.slv-testo{text-align:justify;hyphens:auto}.slv-testo p{margin:0 0 10px}.slv-testo ul,.slv-testo ol{margin:0 0 10px;padding-left:20px}.slv-testo li{position:relative;margin-bottom:6px}.slv-testo ul{list-style:none}.slv-testo ul>li::before{content:"\\25b8";color:#9a1e24;position:absolute;left:-20px}.slv-testo h2,.slv-testo h3,.slv-testo h4{font:600 14px/1.4 Cinzel,Georgia,serif;color:#9a1e24;text-align:left;margin:16px 0 6px;padding:0}.slv-testo h4{color:#e4e4e5}.slv-testo a{color:#9a1e24;text-decoration:underline}.slv-testo img{max-width:100%;height:auto}.slv-testo table{display:block;overflow-x:auto}.slv-testo .step-item{display:flex;gap:10px}.slv-testo .step-number{color:#9a1e24;font-weight:700}.slv-testo .step-content{flex:1;min-width:0}.slv-testo .latin{font-style:italic}.slv-attesa{color:#95959f}.slv-parte+.slv-parte{margin-top:18px;padding-top:16px;border-top:1px solid rgba(255,255,255,.1)}.slv-testo strong,.slv-testo b{color:#e4e4e5}' +
-    '.slv-link{display:inline-block;margin:10px 0 4px;color:#9a1e24;text-decoration:underline}';
+    '.slv-testa{margin-bottom:12px}.slv-nome{overflow-wrap:anywhere}.slv-testa .slv-nome{margin-bottom:0}.slv-foto{position:relative;margin:-16px -18px 14px}.slv-foto img{display:block;width:100%;height:200px;object-fit:cover}.slv-gruppo[hidden]{display:none}' +
+    '.slv-pg{display:flex;flex-wrap:wrap;gap:6px;margin:0 30px 14px 0}.slv-pg+.slv-gruppo .slv-foto,.slv-gruppo+.slv-gruppo .slv-foto{margin-top:0}.slv-pg button{padding:5px 10px;border:0;border-radius:3px;background:#1f2024;color:#aaaaaf;font:10px/1.4 "DM Mono",monospace;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}.slv-pg button[aria-pressed=true]{background:#9a1e24;color:#fff}' +
+    '.slv-agg{margin:14px 0 4px;padding-top:12px;border-top:1px solid rgba(255,255,255,.1);text-align:justify;hyphens:auto;overflow-wrap:anywhere}.slv-agg .slv-cat{color:#b9c9d3;margin-bottom:6px}.slv-agg p{margin:0 0 8px}' +
+    '.slv-link{font:10px/1.4 "DM Mono",monospace;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;color:#b9c9d3;white-space:nowrap}.slv-link:hover{color:#fff}.slv-nome .slv-link{margin-left:10px;vertical-align:middle}.slv-foto .slv-link{position:absolute;right:12px;bottom:10px;padding:5px 9px;border-radius:3px;background:rgba(19,20,23,.85)}';
 
   function elenco(base) {
     return fetch(base + 'indice.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
@@ -208,11 +301,12 @@
       });
     });
     // frasi[1] vale nel quest code, frasi[2] nel resto del post.
-    [1, 2].forEach(function (dove) {
-      var nomi = Array.from(libere[dove]).sort(function (a, b) { return b.length - a.length; })
-        .map(function (k) { return k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); });
-      frasi[dove] = nomi.length ? new RegExp('(^|[^\\p{L}\\p{N}])(' + nomi.join('|') + ')(?![\\p{L}\\p{N}])', 'gu') : null;
-    });
+    [1, 2].forEach(function (dove) { frasi[dove] = espressione(Array.from(libere[dove])); });
+  }
+  function espressione(nomi) {
+    nomi = nomi.sort(function (a, b) { return b.length - a.length; })
+      .map(function (k) { return k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); });
+    return nomi.length ? new RegExp('(^|[^\\p{L}\\p{N}])(' + nomi.join('|') + ')(?![\\p{L}\\p{N}])', 'gu') : null;
   }
 
   // --- Negozio e doni letti dal forum. Stesse regole di genera.js. ---
@@ -247,59 +341,85 @@
       });
     });
   }
-  function oggetto(e) {
-    var titolo = e.querySelector('.es-item-title'), desc = e.querySelector('.es-item-description'), s = {}, pezzi = [], n;
-    var w = document.createTreeWalker(e, 4);
-    while ((n = w.nextNode())) {
-      if (n.nodeValue.trim() && !titolo.contains(n) && !desc.contains(n) && !n.parentElement.closest('.es-action-quantity,button,script,style')) pezzi.push(n.nodeValue);
-    }
-    var r = pezzi.join(' ').replace(/\s+/g, ' ').trim(), costo = r.match(/(\d[\d.]*) ?\$$/);
-    if (costo) r = r.slice(0, costo.index).trim();
-    var m = r.match(/^(.*?)\s*((?:fascia|condizione|effetto)\b.*)?$/);
-    if (m && m[1]) s.portata = testoSicuro(m[1]);
-    if (m && m[2]) s[m[2].indexOf('fascia') ? 'effetto' : 'danno'] = testoSicuro(m[2]);
-    if (costo) s.costo = costo[1] + ' $';
-    return { n: titolo.textContent.trim(), c: 'Negozio \u00b7 ' + e.getAttribute('data-cat'), s: s, d: pulito(desc).trim(), u: FORUM + '/?pag=shop' };
-  }
-  // Il negozio disegna gli oggetti con uno script: si apre la pagina in un riquadro nascosto e si legge quando è completa.
-  function leggiOggetti() {
-    return new Promise(function (ok, no) {
-      var f = document.createElement('iframe'), prima = 0, inizio = Date.now();
-      f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
-      f.style.cssText = 'position:fixed;left:-9999px;top:0;width:1200px;height:800px;visibility:hidden;border:0';
-      f.src = '/?pag=shop';
-      document.body.append(f);
-      var giro = setInterval(function () {
-        var trovati = [], esito;
-        try {
-          trovati = Array.from(f.contentDocument.querySelectorAll('.es-item-details:not(.shop-ghost-card)'));
-          if (trovati.length && trovati.length === prima) esito = trovati.map(oggetto);
-          prima = trovati.length;
-        } catch (e) { clearInterval(giro); f.remove(); no(e); return; }
-        if (esito) { clearInterval(giro); f.remove(); ok(esito); }
-        else if (Date.now() - inizio > 25000) { clearInterval(giro); f.remove(); no(new Error('negozio non letto')); }
-      }, 1500);
+  function oggetto(o) {
+    var s = {}, righe = [];
+    o.descrizione.split(/\n+/).forEach(function (r) {
+      r = r.trim();
+      var m = r.match(/^(Esempi(?: per registrazione)?:\s*.+?)\s{2,}(.+?)\s+fascia\s+(.+)$/i);
+      if (m) { s.gittata = testoSicuro(m[2]); s.danno = 'fascia ' + testoSicuro(m[3]); r = m[1]; }
+      if (r) righe.push('<p>' + (/^Esempi/.test(r) ? '<i>' + testoSicuro(r) + '</i>' : testoSicuro(r)) + '</p>');
     });
+    if (o.utilizzi) s.utilizzi = String(o.utilizzi);
+    s.costo = Number(o.costo).toLocaleString('it-IT', { useGrouping: 'always' }) + ' $';
+    return { id: o.id, n: o.nome, c: 'Emporio \u00b7 ' + o.categoria, s: s, d: righe.join(''), i: o.image, u: FORUM + '/?pag=emporio',
+      nascosto: o.categoria === 'Sigilli e riti rari' }; // questi li descrive già l'Addenda
+  }
+  function leggiJson(url) {
+    return fetch(url).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+  }
+  function leggiOggetti() { return leggiJson(EMPORIO + 'oggetti').then(function (r) { return r.oggetti; }); }
+  function usaOggetti(lista, dopo) {
+    lista = lista.map(oggetto);
+    articoli = new Map(lista.map(function (a) { return [a.id, a]; }));
+    Object.keys(personali).forEach(function (u) { if (personali[u]) ordina(personali[u]); });
+    scegliPg();
+    sostituisci('oggetti', lista.filter(function (a) { return !a.nascosto; }), dopo);
+  }
+  // Nomi riconosciuti nei post di un utente: quello scelto da lui e quello dell'Emporio.
+  function ordina(p) {
+    var liberi = [];
+    p.nomi = new Map();
+    p.righe.forEach(function (x) {
+      var a = articoli.get(x.articolo), mio = nomiDi(x.nome);
+      var nomi = new Set(mio.nomi.concat(a ? nomiDi(a.n).nomi : []).map(chiave));
+      nomi.forEach(function (k) {
+        if (!p.nomi.has(k)) p.nomi.set(k, []);
+        p.nomi.get(k).push(x);
+      });
+      if (mio.piuParole) mio.nomi.forEach(function (n) { liberi.push(chiave(n)); });
+    });
+    p.frase = espressione(liberi);
+  }
+  function leggiPersonali(dopo) {
+    if (!/^https:\/\/(salvation|slv2)\.forumcommunity\.net$/.test(location.origin) || window.top !== window) return;
+    var nuovi = [];
+    document.querySelectorAll('.post').forEach(function (e) {
+      var u = autore(e);
+      if (u && !(u in personali)) { personali[u] = null; nuovi.push(u); }
+    });
+    while (nuovi.length) (function (gruppo) {
+      leggiJson(EMPORIO + 'utenti?id=' + gruppo.join(',')).then(function (r) {
+        if (!r.personali.length) return;
+        r.personali.forEach(function (x) {
+          var p = personali[x.utente] || (personali[x.utente] = { righe: [] });
+          p.righe.push(x);
+        });
+        gruppo.forEach(function (u) { if (personali[u]) ordina(personali[u]); });
+        scegliPg(); dopo();
+      }).catch(function (e) { console.warn('Descrizioni SLV, oggetti personali non letti:', e); });
+    })(nuovi.splice(0, 20));
   }
   function sostituisci(gruppo, lista, dopo) {
     if (!lista.length) return;
     testi[gruppo] = Promise.resolve(lista);
     voci = voci.filter(function (v) { return v[2] !== gruppo; }).concat(lista.map(function (o, i) {
       var x = nomiDi(o.n);
-      return [x.nomi, o.c, gruppo, i, x.piuParole ? (gruppo === 'doni' ? 1 : 2) : 0];
+      return [x.nomi, o.c, gruppo, i, x.piuParole ? (gruppo === 'doni' ? 1 : 2) : 0, gruppo === 'oggetti' ? o : null];
     }));
     indicizza(); dopo();
   }
   function dalVivo(dopo) {
-    if (location.origin !== FORUM || window.top !== window) return;
+    if (window.top !== window) return;
     [['doni', leggiDoni], ['oggetti', leggiOggetti]].forEach(function (x) {
-      var posto = 'slv-descrizioni-' + x[0], salvato = null;
+      if (x[0] === 'doni' && location.origin !== FORUM) return;
+      var usa = x[0] === 'oggetti' ? usaOggetti : sostituisci.bind(null, 'doni');
+      var posto = 'slv-descrizioni-' + x[0] + '-2', salvato = null;
       try { salvato = JSON.parse(localStorage.getItem(posto)); } catch (e) {}
-      if (salvato && salvato.v) sostituisci(x[0], salvato.v, dopo);
+      if (salvato && salvato.v) usa(salvato.v, dopo);
       if (salvato && Date.now() - salvato.t < DURATA) return;
       x[1]().then(function (v) {
         if (!v.length) return;
-        sostituisci(x[0], v, dopo);
+        usa(v, dopo);
         try { localStorage.setItem(posto, JSON.stringify({ t: Date.now(), v: v })); } catch (e) {}
       }).catch(function (e) { console.warn('Descrizioni SLV, fonte non letta:', x[0], e); });
     });
@@ -323,10 +443,11 @@
       function tutti() { document.querySelectorAll(AMBITO).forEach(segna); }
       tutti();
       dalVivo(tutti);
+      leggiPersonali(tutti);
       var t;
       new MutationObserver(function (ms) {
         if (ms.every(function (m) { return box.contains(m.target); })) return;
-        clearTimeout(t); t = setTimeout(tutti, 300);
+        clearTimeout(t); t = setTimeout(function () { tutti(); leggiPersonali(tutti); }, 300);
       }).observe(document.body, { childList: true, subtree: true });
     }).catch(function (e) { console.warn('Descrizioni SLV non caricate:', e); });
   }

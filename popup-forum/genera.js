@@ -113,7 +113,7 @@ for (const o of neg.ogg) {
   if (m[1]) s.portata = html(m[1].replace('<', '&lt;'));
   if (m[2]) s[m[2].startsWith('fascia') ? 'danno' : 'effetto'] = html(m[2]);
   if (costo) s.costo = `${costo[1]} $`;
-  aggiungi('oggetti', o.n, `Negozio · ${o.c}`, { s, d: html(o.d), u: `${FORUM}/?pag=shop` });
+  aggiungi('oggetti', o.n, `Negozio · ${o.c}`, { s, d: html(o.d), u: `${FORUM}/?pag=emporio` });
 }
 for (const o of neg.doni) {
   const s = { 'punti anomalia': String(o.anom) };
