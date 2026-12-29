@@ -172,6 +172,29 @@
     return t;
   }
   // Le parole dell'utente entrano solo come testo, sotto la descrizione dell'Emporio.
+  function notaStaff(parte, t, dati) {
+    if (!t) return;
+    var g = crea('div', 'slv-agg');
+    g.append(crea('div','slv-cat','Note tecniche · Staff'));
+    if (dati) {
+      var valori = [t.gittata && 'Gittata ' + t.gittata,t.fascia && 'Fascia ' + t.fascia,t.utilizzi && 'Utilizzi ' + t.utilizzi].filter(Boolean);
+      if (valori.length) g.append(crea('strong','',valori.join(' · ')));
+    }
+    t.testo.split(/\n+/).forEach(function (line) {
+      var r = crea('p');
+      line.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/).forEach(function (p) {
+        if (/^\*\*[^*]+\*\*$/.test(p)) r.append(crea('b','',p.slice(2,-2)));
+        else if (/^\*[^*]+\*$/.test(p)) r.append(crea('i','',p.slice(1,-1)));
+        else r.append(p);
+      });
+      if (line.trim()) g.append(r);
+    });
+    if (!t.testo && !t.link && !dati) g.append(crea('p','','Caratteristiche personalizzate dallo staff.'));
+    if (/^https?:\/\//i.test(t.link)) {
+      var a = rimando(t.link); a.textContent = 'Apri approvazione ↗'; g.append(a);
+    }
+    parte.append(g);
+  }
   function collegati(parte, titolo, lista) {
     if (!lista || !lista.length) return;
     var sezione = crea('div', 'slv-agg');
@@ -190,8 +213,10 @@
       var testo = crea('div', 'slv-testo');
       testo.lang = 'it';
       // Solo la descrizione del catalogo, già codificata da oggetto().
-      if (articolo && articolo.d) testo.innerHTML = articolo.d;
+      if (voce.tecnica && voce.tecnica.modo !== 'integra') testo.textContent = '';
+      else if (articolo && articolo.d) testo.innerHTML = articolo.d;
       else testo.textContent = 'Descrizione non disponibile.';
+      notaStaff(testo, voce.tecnica, true);
       riga.append(testo);
       testa.addEventListener('click', function () { clearTimeout(tChiudi); bloccato = true; });
       riga.addEventListener('toggle', function () {
@@ -211,13 +236,22 @@
     var a = articoli.get(x.articolo), parte = crea('div', 'slv-parte');
     var cat = a ? a.c.replace('Emporio \u00b7 ', '') + (chiave(a.n) !== chiave(x.nome) ? ' \u00b7 ' + a.n : '') : 'Oggetto personale';
     parte.append(testata(cat, x.nome, x.image || (a && a.i), a && a.u));
-    if (a && !corta) riempi(parte, a);
+    var t = x.tecnica;
+    if (a && !corta) {
+      var stats = Object.assign({}, a.s);
+      if (t && t.gittata) stats.gittata = testoSicuro(t.gittata);
+      if (t && t.fascia) stats.danno = 'fascia ' + testoSicuro(t.fascia);
+      if (t && t.utilizzi) stats.utilizzi = String(t.utilizzi);
+      riempi(parte, {s: stats, d: t && t.modo !== 'integra' ? '' : a.d});
+    }
+    if (t && t.modo === 'sostituisci') notaStaff(parte, t, !a || corta);
     if (x.extra) {
       var g = crea('div', 'slv-agg');
       g.append(crea('div', 'slv-cat', 'Aggiunte di ' + x.pg));
       x.extra.split(/\n+/).forEach(function (t) { if (t.trim()) g.append(crea('p', '', t.trim())); });
       parte.append(g);
     }
+    if (t && t.modo !== 'sostituisci') notaStaff(parte, t, !a || corta);
     collegati(parte, 'Accessori montati', x.accessori);
     if (x.ghostGun) collegati(parte, 'Modifiche permanenti', [{ nome: 'Ghost Gun', articolo: '062a3fdb-06e1-4ad3-8123-ffc3606bd344' }]);
     return parte;
