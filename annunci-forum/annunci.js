@@ -6,9 +6,11 @@
   if (window.slvAnnunci) return;
   var CFG = Object.assign({ topic: 63186644, sezione: 9147253, minuti: 15 }, window.SLV_ANNUNCI || {});
   var nick = document.querySelector('.menuwrap .left li.menu a[class*="user"]');
+  var MOBILE = !nick && !!document.getElementById('nav-title');
   var MID = nick ? (nick.className.match(/user(\d+)/) || [])[1] : '';
+  if (MOBILE && typeof window.ff_mid !== 'undefined' && +window.ff_mid > 0) MID = String(+window.ff_mid);
   var K_DATI = 'slvAnnunciDati2_' + CFG.topic, K_LETTI = 'slvAnnunciLetti_' + (MID || 'ospite');
-  var URL_TOPIC = '/?t=' + CFG.topic;
+  var BASE = MOBILE ? '/m/' : '/', URL_TOPIC = BASE + '?t=' + CFG.topic;
   var TIPI = { r: 'Ricerca role', g: 'Role di gruppo', s: 'Spunto / trama' };
   var TESTA = /^\s*(RICERCA ROLE|GANCIO SPUNTO\s*\/\s*TRAMA|PROPOSTA\s*\/\s*INVITO ROLE DI GRUPPO)\s*[×x]\s*([\s\S]+?)\s*\[\s*(APERT[AO]|CHIUS[AO])\s*\]/i;
   var dati = [], voce, tendina;
@@ -29,7 +31,7 @@
     var out = [];
     doc.querySelectorAll('li.post').forEach(function (li) {
       var pid = (li.id.match(/\d+/) || [])[0], celle = li.querySelectorAll('table.color td');
-      var td = celle[celle.length - 1], n = li.querySelector('.nick a'), q = li.querySelector('.when');
+      var td = celle[celle.length - 1], n = li.querySelector('.nick a, a.nick'), q = li.querySelector('.when, .timeago');
       if (!pid || !td) return;
       var teste = [].slice.call(td.childNodes).map(function (x) { return x.nodeType === 1 && x.textContent.match(TESTA); }).filter(Boolean);
       if (!teste.length) { var m = td.textContent.match(TESTA); if (m) teste = [m]; }
@@ -49,9 +51,11 @@
   function pagina(st) {
     return fetch(URL_TOPIC + (st ? '&st=' + st : ''), { credentials: 'same-origin' }).then(function (r) {
       if (!r.ok) throw new Error(r.status);
-      return r.arrayBuffer();
-    }).then(function (b) { /* il forum non è in UTF-8 */
-      return new DOMParser().parseFromString(new TextDecoder(document.characterSet).decode(b), 'text/html');
+      var h = (r.headers.get('content-type') || '').match(/charset=([\w-]+)/i);
+      return r.arrayBuffer().then(function (b) { /* web in windows-1252, mobile in UTF-8 */
+        var m = h || new TextDecoder('latin1').decode(b.slice(0, 3000)).match(/charset=["']?([\w-]+)/i);
+        return new DOMParser().parseFromString(new TextDecoder(m ? m[1] : document.characterSet).decode(b), 'text/html');
+      });
     });
   }
   function carica(forza) {
@@ -88,6 +92,46 @@
     '.s:hover{color:#fff;background:rgba(0,0,0,.18);border-radius:6px}a:focus,button:focus{outline:none}a:focus-visible,button:focus-visible{outline:1px solid #f0e8e8;outline-offset:-2px;border-radius:6px}' +
     '.f{border-top:1px solid rgba(255,255,255,.06);margin:7px 15px}.v{display:block;width:100%;padding:3px 15px;border-radius:6px}.o{padding:3px 15px;margin:0}';
 
+  /* versione mobile: icona nella barra in alto e riquadro che si apre al tocco */
+  var CSS_M = '.w{max-width:none;min-width:0;border-top:1px solid #9a1e24;border-radius:0 0 10px 10px;font-size:14px;line-height:20px;letter-spacing:.6px}.l{max-height:60vh}' +
+    '.r a{padding:9px 6px 10px 18px;line-height:20px}.d{font-size:11px;line-height:15px}.s{width:52px;height:52px;color:#666}.r .s::before,.r:hover .s::before,.r:focus-within .s::before{content:"\\f2ea";font-size:13px;width:auto;height:auto;background:none;border-radius:0}' +
+    '.n .s,.r.n:hover .s{color:#d6d6d7}.r.n .s::before,.r.n:hover .s::before,.r.n:focus-within .s::before{content:"\\f00c";font-size:15px}.r.n a span:first-child::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#9a1e24;margin-left:8px;vertical-align:middle}' +
+    '.r:hover,.r:focus-within,.v:hover{background:none;color:inherit}.r:hover a,.r:focus-within a{color:#888}.r.n:hover a,.r.n:focus-within a{color:#d6d6d7}.r:hover .d,.r:focus-within .d{color:#666}.r a:active,.v:active{background:#9a1e24;color:#f0e8e8!important}.s:hover{background:none}.v{padding:11px 18px}.f{margin:6px 18px}.o{padding:12px 18px}';
+
+  function creaMobile() {
+    var tit = document.getElementById('nav-title');
+    if (!tit) return false;
+    var st = document.createElement('style');
+    st.textContent = '#slv-ann-btn{position:relative;width:40px;height:46px;padding:0;background:none;border:0;color:#d3dfe7;cursor:pointer}#slv-ann-btn::before{content:"\\f0a1";font:900 16px/46px "Font Awesome 7 Free","Font Awesome 6 Free","Font Awesome 5 Free"}' +
+      '#slv-ann-btn .slv-n{position:absolute;top:7px;right:1px;min-width:15px;height:15px;padding:0 4px;box-sizing:border-box;border-radius:8px;background:#9a1e24;color:#fff;font:700 9px/15px "Open Sans",sans-serif;text-align:center}#slv-ann-btn .slv-n:empty{display:none}' +
+      '#slv-ann-tend{display:none;position:fixed;z-index:1001;top:48px;left:8px;right:8px;max-width:420px;margin:0 0 0 auto}#slv-ann-tend.su{display:block}';
+    document.head.appendChild(st);
+    voce = document.createElement('li');
+    voce.id = 'slv-ann-voce';
+    voce.innerHTML = '<button type="button" id="slv-ann-btn" title="Annunci role" aria-label="Annunci role" aria-expanded="false"><span class="slv-n"></span></button>';
+    var destra = document.getElementById('side_right_button'), ld = destra && destra.closest('li');
+    if (ld) ld.before(voce); else tit.after(voce);
+    var h = document.createElement('div'), b = voce.querySelector('button');
+    h.id = 'slv-ann-tend';
+    document.body.appendChild(h);
+    tendina = h.attachShadow({ mode: 'open' });
+    tendina.innerHTML = '<style>' + CSS + CSS_M + '</style><div class="w"></div>';
+    tendina.addEventListener('click', clic);
+    var apri = function (si) { h.classList.toggle('su', si); b.setAttribute('aria-expanded', si); };
+    b.addEventListener('click', function (e) { e.stopPropagation(); apri(!h.classList.contains('su')); });
+    document.addEventListener('click', function (e) { if (e.target !== h) apri(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') apri(false); });
+    tendina.addEventListener('click', function (e) { if (e.target.closest('a')) apri(false); });
+    return true;
+  }
+  function clic(e) {
+    var x = e.target.closest('[data-tutti],[data-segna],[data-vai]');
+    if (!x) return;
+    if (x.hasAttribute('data-tutti')) segna(dati.map(function (a) { return a.id; }), true);
+    else if (x.dataset.vai) segna([x.dataset.vai], true);
+    else segna([x.dataset.segna], letti().indexOf(x.dataset.segna) < 0);
+  }
+
   function creaMenu() {
     var ul = document.querySelector('.menuwrap ul.left');
     if (!ul) return false;
@@ -108,13 +152,7 @@
     var h = voce.querySelector('#slv-ann-tend');
     tendina = h.attachShadow({ mode: 'open' });
     tendina.innerHTML = '<style>' + CSS + '</style><div class="w"></div>';
-    tendina.addEventListener('click', function (e) {
-      var x = e.target.closest('[data-tutti],[data-segna],[data-vai]');
-      if (!x) return;
-      if (x.hasAttribute('data-tutti')) segna(dati.map(function (a) { return a.id; }), true);
-      else if (x.dataset.vai) segna([x.dataset.vai], true);
-      else segna([x.dataset.segna], letti().indexOf(x.dataset.segna) < 0);
-    });
+    tendina.addEventListener('click', clic);
     var posto = function () {
       var r = voce.getBoundingClientRect();
       h.style.left = Math.max(4, Math.min(r.left, innerWidth - 350)) + 'px'; h.style.top = r.bottom + 'px';
@@ -133,7 +171,7 @@
         (mio ? '' : '<button class="s" data-segna="' + esc(a.id) + '" title="' + t + '" aria-label="' + t + '"></button>') + '</div>';
     }).join('') || '<p class="o">Nessun annuncio aperto</p>') + '</div><div class="f"></div>' +
       (nn ? '<button class="v" data-tutti>Segna tutti come letti</button>' : '<a class="v" href="' + URL_TOPIC + '">Apri il topic</a>') +
-      (MID ? '<a class="v" href="/?act=Post&CODE=02&f=' + CFG.sezione + '&t=' + CFG.topic + '">Pubblica un annuncio</a>' : '');
+      (MID ? '<a class="v" href="' + BASE + '?act=Post&CODE=02&f=' + CFG.sezione + '&t=' + CFG.topic + '">Pubblica un annuncio</a>' : '');
     tendina.querySelector('.l').scrollTop = su;
   }
 
@@ -150,7 +188,7 @@
   }
 
   function via() {
-    if (!creaMenu()) return;
+    if (!(MOBILE ? creaMobile() : creaMenu())) return;
     var dopo = function () { setTimeout(sistemaMenu, 0); };
     sistemaMenu(); addEventListener('load', dopo); addEventListener('resize', dopo);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(dopo);
