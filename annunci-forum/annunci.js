@@ -9,7 +9,7 @@
   var MID = nick ? (nick.className.match(/user(\d+)/) || [])[1] : '';
   var K_DATI = 'slvAnnunciDati2_' + CFG.topic, K_LETTI = 'slvAnnunciLetti_' + (MID || 'ospite');
   var URL_TOPIC = '/?t=' + CFG.topic;
-  var TIPI = { r: ['Ricerca role', '\\f002'], g: ['Role di gruppo', '\\f0c0'], s: ['Spunto / trama', '\\f52d'] };
+  var TIPI = { r: 'Ricerca role', g: 'Role di gruppo', s: 'Spunto / trama' };
   var TESTA = /^\s*(RICERCA ROLE|GANCIO SPUNTO\s*\/\s*TRAMA|PROPOSTA\s*\/\s*INVITO ROLE DI GRUPPO)\s*[×x]\s*([\s\S]+?)\s*\[\s*(APERT[AO]|CHIUS[AO])\s*\]/i;
   var dati = [], voce, tendina;
 
@@ -75,16 +75,18 @@
   }
 
   /* ---------- menu ---------- */
-  var CSS = ':host{all:initial}*{box-sizing:border-box}a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;letter-spacing:inherit;text-transform:inherit}' +
-    '.w{font-family:"DM Mono",monospace;color:#ccc;text-align:left;line-height:1.4;width:340px;background:#16171a;border:1px solid #26282d;border-top:2px solid #9a1e24;border-radius:0 0 6px 6px;padding:2px 16px 14px;box-shadow:0 12px 30px #000a}' +
-    '.l{max-height:min(420px,60vh);overflow-y:auto;scrollbar-width:thin;scrollbar-color:#33363d transparent}' +
-    '.r{display:flex;align-items:center;gap:12px;border-bottom:1px solid #26282d}.r a{flex:1;min-width:0;padding:10px 0}.r a:hover .tt{color:#fff}.r.v a{opacity:.5}' +
-    '.tp{font-size:9px;letter-spacing:1.1px;text-transform:uppercase;color:#8e93a3}.tp::before,.s::before{font-family:"Font Awesome 7 Free","Font Awesome 6 Free","Font Awesome 5 Free";font-weight:900;letter-spacing:0}.tp::before{content:var(--g);color:#9a1e24;margin-right:7px}' +
-    Object.keys(TIPI).map(function (k) { return '.t-' + k + '{--g:"' + TIPI[k][1] + '"}'; }).join('') +
-    '.tt{font:700 14px/1.3 Cinzel,serif;color:#d6d6d7;margin:4px 0 3px}.d{font-size:9px;color:#8e93a3}' +
-    '.s{flex:none;width:28px;height:28px;border-radius:4px;color:#8e93a3;font-size:12px}.s::before{content:"\\f00c"}.v .s{opacity:.6}.v .s::before{content:"\\f2ea"}.s:hover{background:#26282d;color:#fff;opacity:1}' +
-    '.g{display:flex;gap:8px;margin-top:12px}.b{flex:1;background:#26282d;color:#d6d6d7;border-radius:4px;padding:8px 2px;font-size:9px;letter-spacing:.6px;text-transform:uppercase;text-align:center;white-space:nowrap}.b:hover{background:#33363d}.b.k{background:#9a1e24;color:#fff}.b.k:hover{background:#b3262d}' +
-    '.n{font-size:11px;color:#8e93a3;padding:14px 0 4px;margin:0}button:focus-visible,a:focus-visible{outline:1px solid #8e93a3;outline-offset:-1px}';
+  /* stesso aspetto dei sottomenu della skin (.menu ul) */
+  var CSS = ':host{all:initial}*{box-sizing:border-box}a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;letter-spacing:inherit;text-align:left}' +
+    '.w{background:#0d0e10;border:1px solid rgba(255,255,255,.02);border-top:0;border-radius:10px;box-shadow:0 10px 32px rgba(0,0,0,.8);padding:10px 0;min-width:240px;max-width:340px;font:9px/19.456px "Open Sans",sans-serif;letter-spacing:1px;color:#888;text-align:left}' +
+    '.l{max-height:min(400px,60vh);overflow-y:auto;scrollbar-width:thin;scrollbar-color:#33363d transparent}' +
+    '.r{display:flex;align-items:center;border-radius:6px}.r a{flex:1;min-width:0;padding:3px 6px 6px 15px;line-height:16px}.r.n a{color:#d6d6d7}.r span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+    '.d{font:7.5px/10px "DM Mono",monospace;letter-spacing:.5px;color:#666}' +
+    '.s{flex:none;width:34px;height:34px;display:flex;align-items:center;justify-content:center;letter-spacing:0}.s::before{font:900 9px/1 "Font Awesome 7 Free","Font Awesome 6 Free","Font Awesome 5 Free";content:""}' +
+    '.n .s::before{content:"";width:5px;height:5px;border-radius:50%;background:#9a1e24}' +
+    '.r:hover,.r:focus-within,.v:hover,.v:focus-visible{background:#9a1e24;color:#f0e8e8}.r:hover a,.r:focus-within a,.r:hover .d,.r:focus-within .d{color:#f0e8e8}' +
+    '.r:hover .s::before,.r:focus-within .s::before{content:"\\f2ea";width:auto;height:auto;background:none}.n:hover .s::before,.n:focus-within .s::before{content:"\\f00c"}' +
+    '.s:hover{color:#fff;background:rgba(0,0,0,.18);border-radius:6px}a:focus,button:focus{outline:none}a:focus-visible,button:focus-visible{outline:1px solid #f0e8e8;outline-offset:-2px;border-radius:6px}' +
+    '.f{border-top:1px solid rgba(255,255,255,.06);margin:7px 15px}.v{display:block;width:100%;padding:3px 15px;border-radius:6px}.o{padding:3px 15px;margin:0}';
 
   function creaMenu() {
     var ul = document.querySelector('.menuwrap ul.left');
@@ -126,12 +128,12 @@
     var lista = tendina.querySelector('.l'), su = lista ? lista.scrollTop : 0;
     tendina.querySelector('.w').innerHTML = '<div class="l">' + (dati.map(function (a) {
       var n = nuovo(a, l), mio = MID && a.mid === MID, t = n ? 'Segna come letto' : 'Segna come non letto';
-      return '<div class="r' + (n || mio ? '' : ' v') + '"><a data-vai="' + esc(a.id) + '" href="' + URL_TOPIC + (a.st ? '&st=' + a.st : '') + '#entry' + a.pid + '"><span class="tp t-' + a.tipo + '">' + TIPI[a.tipo][0] + '</span>' +
-        '<div class="tt">' + esc(a.titolo) + '</div><div class="d">' + (mio ? 'Tuo annuncio' : esc(a.autore)) + ' · ' + esc(a.data) + '</div></a>' +
+      return '<div class="r' + (n ? ' n' : '') + '"><a data-vai="' + esc(a.id) + '" href="' + URL_TOPIC + (a.st ? '&st=' + a.st : '') + '#entry' + a.pid + '" title="' + esc(a.titolo) + '"><span>' + esc(a.titolo) + '</span>' +
+        '<span class="d">' + TIPI[a.tipo] + ' · ' + (mio ? 'Tuo annuncio' : esc(a.autore)) + '</span></a>' +
         (mio ? '' : '<button class="s" data-segna="' + esc(a.id) + '" title="' + t + '" aria-label="' + t + '"></button>') + '</div>';
-    }).join('') || '<p class="n">Nessun annuncio aperto.</p>') + '</div><div class="g">' +
-      (nn ? '<button class="b" data-tutti>Segna tutti letti</button>' : '<a class="b" href="' + URL_TOPIC + '">Apri il topic</a>') +
-      (MID ? '<a class="b k" href="/?act=Post&CODE=02&f=' + CFG.sezione + '&t=' + CFG.topic + '">Pubblica</a>' : '') + '</div>';
+    }).join('') || '<p class="o">Nessun annuncio aperto</p>') + '</div><div class="f"></div>' +
+      (nn ? '<button class="v" data-tutti>Segna tutti come letti</button>' : '<a class="v" href="' + URL_TOPIC + '">Apri il topic</a>') +
+      (MID ? '<a class="v" href="/?act=Post&CODE=02&f=' + CFG.sezione + '&t=' + CFG.topic + '">Pubblica un annuncio</a>' : '');
     tendina.querySelector('.l').scrollTop = su;
   }
 
