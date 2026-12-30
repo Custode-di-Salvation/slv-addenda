@@ -92,6 +92,7 @@
     var st = document.createElement('style');
     st.textContent = '#slv-ann-voce .slv-n{background:#9a1e24;color:#fff;border-radius:8px;padding:0 5px;margin-left:6px;font-size:9px;line-height:14px;letter-spacing:0}#slv-ann-voce .slv-n:empty{display:none}' +
       '#slv-ann-tend{display:none;position:fixed;z-index:999}#slv-ann-voce:hover #slv-ann-tend,#slv-ann-voce:focus-within #slv-ann-tend{display:block}@media(max-width:768px),(hover:none){#slv-ann-tend{display:none!important}}' +
+      '.menuwrap.slv-stretto .left > li > a{letter-spacing:1px!important;padding-left:5px!important;padding-right:5px!important}' +
       /* portafoglio: icona grigia senza tondo rosso, per non sembrare una notifica */
       'body .menuwrap #foxwallet{color:#8e93a3!important;font-weight:400!important}body .menuwrap #foxwallet:hover{color:#d6d6d7!important}' +
       'body .menuwrap #foxwallet::before{content:"\\f555"!important;font:900 12px/20px "Font Awesome 7 Free","Font Awesome 6 Free","Font Awesome 5 Free"!important;background:none!important;color:inherit!important;width:auto!important;border-radius:0!important}';
@@ -134,9 +135,24 @@
     tendina.querySelector('.l').scrollTop = su;
   }
 
+  /* portafoglio a destra, accanto alle icone. Sotto i 1340px resta dove lo mette il suo script. */
+  function sistemaMenu() {
+    var sx = document.querySelector('.menuwrap ul.left'), dx = document.querySelector('.menuwrap ul.right');
+    var b = document.getElementById('foxwallet'), li = b && b.closest('li');
+    if (!sx || !dx) return;
+    var largo = !matchMedia('(max-width: 1340px)').matches;
+    if (li && largo && dx.firstElementChild !== li) dx.insertBefore(li, dx.firstElementChild);
+    /* se le due parti non stanno su una riga, stringe un po' le voci */
+    sx.parentNode.classList.remove('slv-stretto');
+    if (largo && dx.getBoundingClientRect().top > sx.getBoundingClientRect().top + 8) sx.parentNode.classList.add('slv-stretto');
+  }
+
   function via() {
     if (!creaMenu()) return;
-    disegna();
+    var dopo = function () { setTimeout(sistemaMenu, 0); };
+    sistemaMenu(); addEventListener('load', dopo); addEventListener('resize', dopo);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(dopo);
+    disegna(); dopo();
     addEventListener('storage', function (e) { if (e.key === K_LETTI) disegna(); });
     /* aprendo il topic l'elenco si aggiorna subito */
     var qui = new RegExp('[?&]t=' + CFG.topic + '(&|#|$)').test(location.href);
