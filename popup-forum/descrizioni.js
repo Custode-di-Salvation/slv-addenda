@@ -455,8 +455,9 @@
       return /^(b|strong|i|em|u|p|ul|ol|li)$/.test(t) ? '<' + t + '>' + pulito(n) + '</' + t + '>' : pulito(n);
     }).join('').replace(/\s+/g, ' ');
   }
+  // Senza accesso: altrimenti il forum segna l'utente come se stesse guardando il negozio dei doni.
   function leggiDoni() {
-    return fetch('/?pag=negoziodoni').then(function (r) { return r.text(); }).then(function (h) {
+    return fetch('/?pag=negoziodoni', { credentials: 'omit' }).then(function (r) { return r.text(); }).then(function (h) {
       return JSON.parse(h.match(/const catalog=(\[[\s\S]*?\}\]);?/)[1]).map(function (o) {
         var s = { 'punti anomalia': String(o.anom) };
         if (o.bolt) s.energia = String(o.bolt);
@@ -532,6 +533,15 @@
     }));
     indicizza(); dopo();
   }
+  // Ultime 4 di notte passate, ora italiana.
+  function ultimeQuattro() {
+    var ora = Date.now(), p = {};
+    new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Rome', hourCycle: 'h23', hour: '2-digit', minute: '2-digit', second: '2-digit' })
+      .formatToParts(ora).forEach(function (x) { p[x.type] = +x.value; });
+    return ora - ((p.hour + 20) % 24 * 3600 + p.minute * 60 + p.second) * 1000;
+  }
+  // I doni si leggono dal forum una volta al giorno, dalle 4 in poi (se fallisce, si riprova dopo due ore).
+  // Gli oggetti arrivano dall'Emporio, che non è una pagina del forum: ogni 10 minuti.
   function dalVivo(dopo) {
     if (window.top !== window) return;
     [['doni', leggiDoni], ['oggetti', leggiOggetti]].forEach(function (x) {
@@ -540,12 +550,20 @@
       var posto = 'slv-descrizioni-' + x[0] + (x[0] === 'oggetti' ? '-3' : '-2'), salvato = null;
       try { salvato = JSON.parse(localStorage.getItem(posto)); } catch (e) {}
       if (salvato && salvato.v) usa(salvato.v, dopo);
-      if (salvato && Date.now() - salvato.t < DURATA) return;
+      var errore = 0;
+      if (x[0] === 'doni') {
+        if (salvato && salvato.v && salvato.t >= ultimeQuattro()) return;
+        try { errore = +localStorage.getItem(posto + '-errore') || 0; } catch (e) {}
+        if (Date.now() - errore < 72e5) return;
+      } else if (salvato && Date.now() - salvato.t < DURATA) return;
       x[1]().then(function (v) {
         if (!v.length) return;
         usa(v, dopo);
         try { localStorage.setItem(posto, JSON.stringify({ t: Date.now(), v: v })); } catch (e) {}
-      }).catch(function (e) { console.warn('Descrizioni SLV, fonte non letta:', x[0], e); });
+      }).catch(function (e) {
+        if (x[0] === 'doni') try { localStorage.setItem(posto + '-errore', Date.now()); } catch (y) {}
+        console.warn('Descrizioni SLV, fonte non letta:', x[0], e);
+      });
     });
   }
 

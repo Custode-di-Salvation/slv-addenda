@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   if (window.slvAnnunci) return;
-  var CFG = Object.assign({ topic: 63186644, sezione: 9147253, minuti: 15 }, window.SLV_ANNUNCI || {});
+  var CFG = Object.assign({ topic: 63186644, sezione: 9147253 }, window.SLV_ANNUNCI || {});
   var nick = document.querySelector('.menuwrap .left li.menu a[class*="user"]');
   var MOBILE = !nick && !!document.getElementById('nav-title');
   var MID = nick ? (nick.className.match(/user(\d+)/) || [])[1] : '';
@@ -28,12 +28,12 @@
   }
 
   /* ---------- lettura del topic ---------- */
-  function estrai(doc, st) {
+  /* Si legge dall'API del forum, non dalla pagina: aprendo la pagina il forum segnava l'utente
+     come "Sta leggendo: Ricerca rapida" anche se era altrove. */
+  function estrai(msg, st) {
     var out = [];
-    doc.querySelectorAll('li.post').forEach(function (li) {
-      var pid = (li.id.match(/\d+/) || [])[0], celle = li.querySelectorAll('table.color td');
-      var td = celle[celle.length - 1], n = li.querySelector('.nick a, a.nick'), q = li.querySelector('.when, .timeago');
-      if (!pid || !td) return;
+    msg.forEach(function (p) {
+      var td = new DOMParser().parseFromString(p.content, 'text/html').body, pid = String(p.id);
       var teste = [].slice.call(td.childNodes).map(function (x) { return x.nodeType === 1 && x.textContent.match(TESTA); }).filter(Boolean);
       if (!teste.length) { var m = td.textContent.match(TESTA); if (m) teste = [m]; }
       teste.forEach(function (m) {
@@ -42,41 +42,42 @@
         out.push({
           id: pid + '-' + tit.toLowerCase().replace(/[^a-z0-9]+/g, '-'), pid: +pid, st: st,
           tipo: /^RIC/i.test(m[1]) ? 'r' : /^GAN/i.test(m[1]) ? 's' : 'g', titolo: tit,
-          autore: n ? n.textContent.trim() : '', mid: n ? (n.getAttribute('href').match(/MID=(\d+)/) || [])[1] || '' : '',
-          data: q ? (q.title || q.textContent).replace(/^\D+/, '').split(',')[0] : ''
+          autore: new DOMParser().parseFromString(p.user.nickname, 'text/html').body.textContent.trim(), mid: String(p.user.id),
+          data: new Date(p.info.date).toLocaleDateString('it-IT', { timeZone: 'Europe/Rome' })
         });
       });
     });
     return out;
   }
   function pagina(st) {
-    return fetch(URL_TOPIC + (st ? '&st=' + st : ''), { credentials: 'same-origin' }).then(function (r) {
+    return fetch('/api.php?t=' + CFG.topic + '&cookie=1' + (st ? '&st=' + st : ''), { credentials: 'same-origin' }).then(function (r) {
       if (!r.ok) throw new Error(r.status);
-      var h = (r.headers.get('content-type') || '').match(/charset=([\w-]+)/i);
-      return r.arrayBuffer().then(function (b) { /* web in windows-1252, mobile in UTF-8 */
-        var m = h || new TextDecoder('latin1').decode(b.slice(0, 3000)).match(/charset=["']?([\w-]+)/i);
-        return new DOMParser().parseFromString(new TextDecoder(m ? m[1] : document.characterSet).decode(b), 'text/html');
-      });
+      return r.json();
     });
   }
+  /* Ultime 4 di notte passate, ora italiana. */
+  function ultimeQuattro() {
+    var ora = Date.now(), p = {};
+    new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Rome', hourCycle: 'h23', hour: '2-digit', minute: '2-digit', second: '2-digit' })
+      .formatToParts(ora).forEach(function (x) { p[x.type] = +x.value; });
+    return ora - ((p.hour + 20) % 24 * 3600 + p.minute * 60 + p.second) * 1000;
+  }
+  /* Una lettura al giorno, dalle 4 in poi. Se fallisce si riprova dopo due ore. */
   function carica(forza) {
-    var c = leggi(K_DATI);
+    var c = leggi(K_DATI), k = K_DATI + '_errore';
     if (c && c.v) { dati = c.v; disegna(); }
-    if (!forza && c && Date.now() - c.t < CFG.minuti * 60000) return Promise.resolve();
-    return pagina(0).then(function (doc) {
-      if (!doc.querySelector('li.post')) throw new Error('topic non leggibile');
-      var altre = {};
-      doc.querySelectorAll('a[href*="st="]').forEach(function (a) {
-        var h = a.getAttribute('href'), m = h.match(/[?&]st=(\d+)/);
-        if (m && +m[1] && new RegExp('[?&]t=' + CFG.topic + '(&|$)').test(h)) altre[m[1]] = 1;
-      });
-      return Promise.all(Object.keys(altre).slice(0, 10).map(function (s) {
-        return pagina(s).then(function (d) { return estrai(d, +s); });
-      })).then(function (r) { return [].concat.apply(estrai(doc, 0), r); });
+    if (!forza && ((c && c.t >= ultimeQuattro()) || Date.now() - (leggi(k) || 0) < 72e5)) return Promise.resolve();
+    return pagina(0).then(function (j) {
+      if (!j.messages || !j.messages.length) throw new Error('topic non leggibile');
+      var passo = j.messages.length, altre = [];
+      for (var i = 1; i < j.info.pages && i <= 10; i++) altre.push(i * passo);
+      return Promise.all(altre.map(function (s) {
+        return pagina(s).then(function (d) { return estrai(d.messages, s); });
+      })).then(function (r) { return [].concat.apply(estrai(j.messages, 0), r); });
     }).then(function (v) {
       v.sort(function (a, b) { return b.pid - a.pid; });
       dati = v; scrivi(K_DATI, { t: Date.now(), v: v }); disegna();
-    }).catch(function () {});
+    }).catch(function () { scrivi(k, Date.now()); });
   }
 
   /* ---------- menu ---------- */
