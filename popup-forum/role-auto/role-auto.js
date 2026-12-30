@@ -88,6 +88,26 @@
     }
     return false;
   }
+  /* +1 ai messaggi del Centro logistico già evasi; quelli non riusciti si riprovano al giro dopo */
+  function daSegnare(v) {
+    if (v) localStorage.setItem(K + 'piu', JSON.stringify(v));
+    try { return JSON.parse(localStorage.getItem(K + 'piu')) || []; } catch (e) { return []; }
+  }
+  async function segna(r) {
+    var resto = [];
+    for (var id of daSegnare()) {
+      var m = r.tutti.filter(function (x) { return Number(x.id) === id; })[0], p = m && m.info && m.info.points;
+      if (!p || Number(p.voted) || Number(p.points) > 0 || Number(m.user.id) === io) continue;
+      try {
+        var q = await fetch('/?t=' + C.richieste + '&a=' + encodeURIComponent(p.cancel_code) + '&v=1', {
+          method: 'POST', headers: { 'X-Requested-With': 'XMLHttpRequest' },
+          body: new URLSearchParams({ act: 'Post', CODE: '04', f: r.info.section_id })
+        });
+        if (!q.ok) throw new Error('voto ' + q.status);
+      } catch (e) { resto.push(id); }
+    }
+    daSegnare(resto);
+  }
   async function gestisci(t, motivo, ammesse) {
     var a = await leggiTopic(t), i = a.info;
     if (i.state !== 'open') return false;
@@ -105,32 +125,36 @@
     if (no) { await server('controlla', Object.assign(dati, { nota: no })); return false; }
     var p = await server('prenota', dati);
     if (!p.ok) return false;
-    if (await chiudi(t, i.section_id)) { await server('paga', { t: t }); return true; }
+    if (await chiudi(t, i.section_id)) return (await server('paga', { t: t })).ok !== false;
     return false;
   }
 
   async function giro() {
     var st = await server('stato');
     if (!st.attivo) return;
-    var fatte = {}, n = 0, x;
+    var fatte = {}, ok = {}, n = 0, x;
     (st.gestite || []).forEach(function (t) { fatte[t] = 1; });
     /* role prenotate ma rimaste a metà */
     for (x of st.sospese || []) {
       fatte[x] = 1;
       var i = (await api('t=' + x)).info;
-      if (i.state === 'closed' || await chiudi(x, i.section_id)) await server('paga', { t: x });
+      if (i.state === 'closed' || await chiudi(x, i.section_id)) ok[x] = (await server('paga', { t: x })).ok !== false;
     }
     var amm = null;
     var r = await leggiTopic(C.richieste);
     for (var m of r.tutti) {
       if (Number(m.user.id) === C.custode) continue;
-      for (var q of richieste(m.content)) {
+      var lista = richieste(m.content);
+      for (var q of lista) {
         if (!q.vuoto || fatte[q.t] || n >= C.maxPerGiro) continue;
         fatte[q.t] = 1;
         amm = amm || (await sezioni(false)).id;
-        try { if (await gestisci(q.t, 'richiesta', amm)) n++; } catch (e) { console.warn('[role-auto]', q.t, e); }
+        try { if (await gestisci(q.t, 'richiesta', amm)) { n++; ok[q.t] = true; } } catch (e) { console.warn('[role-auto]', q.t, e); }
       }
+      /* il +1 parte solo se tutte le role del messaggio sono state chiuse e pagate dal bot */
+      if (lista.length && lista.every(function (y) { return ok[y.t]; })) daSegnare(daSegnare().concat(Number(m.id)));
     }
+    await segna(r);
     /* role ferme: una volta al giorno */
     var oggi = new Date().toDateString();
     if (localStorage.getItem(K + 'ferme') === oggi) return;
