@@ -5,7 +5,7 @@
    - fra quadre sono ammessi livello e specializzazione: [Mirare 3], [Manualità: elettronica].
    data-escludi aggiunge elementi in cui non cercare.
    Fonti: elenco generato dall'Addenda a ogni pubblicazione; oggetti dall'Emporio; doni, sul forum principale,
-   dalla loro pagina. La copia accanto a questo file serve solo se una fonte non risponde.
+   dalla loro pagina, letta di notte dal bot. La copia accanto a questo file serve solo se una fonte non risponde.
    Nei post valgono anche gli oggetti personalizzati dall'autore del post (profilo, Acquisti > Personalizza). */
 (function () {
   'use strict';
@@ -17,6 +17,7 @@
   var COPIA = script.src.replace(/[^\/]*$/, ''), ADDENDA = /\/descrizioni\/$/.test(COPIA) ? COPIA : 'https://slv-addenda.netlify.app/descrizioni/';
   var FORUM = 'https://salvation.forumcommunity.net', DURATA = 10 * 60 * 1000;
   var EMPORIO = script.getAttribute('data-emporio') || 'https://salvation-portafoglio.salvation-newsboard-bridge.workers.dev/descrizioni/';
+  var DONI = script.getAttribute('data-doni') || 'https://salvation-bot.salvation-newsboard-bridge.workers.dev/doni';
   var articoli = new Map(), personali = {};
   var BASE = ADDENDA, testi = {}, voci = [];
   var perNome = new Map(), frasi = [], box, attivo = null, bloccato = false, tApri, tChiudi;
@@ -455,10 +456,11 @@
       return /^(b|strong|i|em|u|p|ul|ol|li)$/.test(t) ? '<' + t + '>' + pulito(n) + '</' + t + '>' : pulito(n);
     }).join('').replace(/\s+/g, ' ');
   }
-  // Senza accesso: altrimenti il forum segna l'utente come se stesse guardando il negozio dei doni.
+  // Il bot di Salvation legge il negozio dei doni una volta per notte e lo passa a tutti:
+  // da qui non si apre nessuna pagina del forum, quindi niente visite finte nella lista online.
   function leggiDoni() {
-    return fetch('/?pag=negoziodoni', { credentials: 'omit' }).then(function (r) { return r.text(); }).then(function (h) {
-      return JSON.parse(h.match(/const catalog=(\[[\s\S]*?\}\]);?/)[1]).map(function (o) {
+    return leggiJson(DONI).then(function (lista) {
+      return lista.map(function (o) {
         var s = { 'punti anomalia': String(o.anom) };
         if (o.bolt) s.energia = String(o.bolt);
         return { n: o.name, c: 'Dono di Salvation', s: s, u: FORUM + '/?pag=negoziodoni',
@@ -533,15 +535,7 @@
     }));
     indicizza(); dopo();
   }
-  // Ultime 4 di notte passate, ora italiana.
-  function ultimeQuattro() {
-    var ora = Date.now(), p = {};
-    new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Rome', hourCycle: 'h23', hour: '2-digit', minute: '2-digit', second: '2-digit' })
-      .formatToParts(ora).forEach(function (x) { p[x.type] = +x.value; });
-    return ora - ((p.hour + 20) % 24 * 3600 + p.minute * 60 + p.second) * 1000;
-  }
-  // I doni si leggono dal forum una volta al giorno, dalle 4 in poi (se fallisce, si riprova dopo due ore).
-  // Gli oggetti arrivano dall'Emporio, che non è una pagina del forum: ogni 10 minuti.
+  // Nessuna delle due fonti è una pagina del forum. Oggetti ogni 10 minuti, doni ogni 6 ore.
   function dalVivo(dopo) {
     if (window.top !== window) return;
     [['doni', leggiDoni], ['oggetti', leggiOggetti]].forEach(function (x) {
@@ -550,18 +544,12 @@
       var posto = 'slv-descrizioni-' + x[0] + (x[0] === 'oggetti' ? '-3' : '-2'), salvato = null;
       try { salvato = JSON.parse(localStorage.getItem(posto)); } catch (e) {}
       if (salvato && salvato.v) usa(salvato.v, dopo);
-      var errore = 0;
-      if (x[0] === 'doni') {
-        if (salvato && salvato.v && salvato.t >= ultimeQuattro()) return;
-        try { errore = +localStorage.getItem(posto + '-errore') || 0; } catch (e) {}
-        if (Date.now() - errore < 72e5) return;
-      } else if (salvato && Date.now() - salvato.t < DURATA) return;
+      if (salvato && Date.now() - salvato.t < (x[0] === 'doni' ? 216e5 : DURATA)) return;
       x[1]().then(function (v) {
         if (!v.length) return;
         usa(v, dopo);
         try { localStorage.setItem(posto, JSON.stringify({ t: Date.now(), v: v })); } catch (e) {}
       }).catch(function (e) {
-        if (x[0] === 'doni') try { localStorage.setItem(posto + '-errore', Date.now()); } catch (y) {}
         console.warn('Descrizioni SLV, fonte non letta:', x[0], e);
       });
     });
